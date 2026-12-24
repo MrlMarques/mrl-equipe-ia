@@ -53,6 +53,19 @@
       '<circle class="no" cx="28" cy="122" r="3.5"/><circle class="no" cx="272" cy="122" r="3.5"/></svg>';
   }
 
+  function formatarQuando(q) {
+    if (!q) return "";
+    var d = new Date(q);
+    if (isNaN(d.getTime())) return q;
+    var agora = new Date();
+    var hora = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    var mesmoDia = d.toDateString() === agora.toDateString();
+    var ontem = new Date(agora); ontem.setDate(agora.getDate() - 1);
+    if (mesmoDia) return "hoje às " + hora;
+    if (d.toDateString() === ontem.toDateString()) return "ontem às " + hora;
+    return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear() + " às " + hora;
+  }
+
   function render(estado) {
     var membros = (estado.membros || []).slice();
     // Muse sempre no centro.
@@ -82,7 +95,7 @@
     document.getElementById("eventos").innerHTML = eventos.map(function (e) {
       var nome = { muse: "Muse", gemini: "Gemini", openrouter: "OpenRouter" }[e.membro] || e.membro || "";
       return "<li>" + (nome ? '<span class="quem">' + esc(nome) + "</span> — " : "") + esc(e.texto) +
-        (e.quando ? '<span class="quando">' + esc(e.quando) + "</span>" : "") + "</li>";
+        (e.quando ? '<span class="quando">' + esc(formatarQuando(e.quando)) + "</span>" : "") + "</li>";
     }).join("");
     document.getElementById("eventosVazio").hidden = eventos.length > 0;
 

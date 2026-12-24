@@ -107,3 +107,6 @@ input, select, textarea, button { font-size: 16px; }
 .membro.trabalhando .trilhas .pulso.p2 { animation-delay: 1.3s; }
 @keyframes pulsoCircuito { to { stroke-dashoffset: -366; } }
 .membro.ocioso .trilhas, .membro.aguardando .trilhas { opacity: .28; }
+
+/* Data/hora da linha do tempo em selo legível (24/12/2026) */
+.eventos .quando { display: inline-block; margin-top: 6px; padding: 2px 10px; border: 1px solid rgba(255,196,0,.4); border-radius: 999px; color: #ffc400; font-size: 12.5px; font-variant-numeric: tabular-nums; letter-spacing: .4px; background: rgba(255,196,0,.07); }
