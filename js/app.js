@@ -76,7 +76,7 @@
     document.getElementById("equipe").innerHTML = membros.map(function (m) {
       var st = ROTULOS[m.status] ? m.status : "ocioso";
       return '<article class="membro ' + st + '">' + circuito() +
-        '<div class="nucleo">' + hexagono() + '<div class="centro">' + esc(INICIAIS[m.id] || (m.nome || "?").charAt(0)) + "</div></div>" +
+        '<div class="nucleo"><img class="logo-cartao" src="' + (window.LOGO_MRL || "") + '" alt="">' + '<div class="centro">' + esc(INICIAIS[m.id] || (m.nome || "?").charAt(0)) + "</div></div>" +
         "<h3>" + esc(m.nome) + "</h3>" +
         '<p class="papel">' + esc(m.papel) + "</p>" +
         '<span class="lampada st-' + st + '"><i></i>' + ROTULOS[st] + "</span>" +
@@ -131,6 +131,7 @@
       });
   }
 
+  var lt=document.getElementById("logoTopo"); if(lt && window.LOGO_MRL) lt.src=window.LOGO_MRL;
   render(DEMO);
   buscar();
   setInterval(buscar, 5000);
