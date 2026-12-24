@@ -139,3 +139,6 @@ input, select, textarea, button { font-size: 16px; }
 .logo-cartao { width: 100%; height: 100%; object-fit: contain; display: block; }
 .membro.trabalhando .logo-cartao { filter: drop-shadow(0 0 10px rgba(255,196,0,.55)); }
 .membro.ocioso .logo-cartao, .membro.aguardando .logo-cartao { opacity: .55; filter: grayscale(.4); }
+
+/* Arte dos agentes: logo oficial + inicial integrada */
+.nucleo.arte-agente { width: 118px; height: 118px; }
