@@ -66,6 +66,23 @@
     return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear() + " às " + hora;
   }
 
+  function mostrarDetalhe(i) {
+    var eventos = window.__eventosPainel || [];
+    var el = document.getElementById("detalhePasso");
+    if (!el) return;
+    if (!eventos.length) { el.innerHTML = ""; return; }
+    if (i >= eventos.length) i = 0;
+    window.__passoSel = i;
+    var e = eventos[i];
+    var nome = { muse: "Muse", gemini: "Gemini", openrouter: "OpenRouter" }[e.membro] || e.membro || "";
+    var ativo = i === 0 && window.__trabalhandoPainel;
+    el.innerHTML = "<h4>" + (ativo ? "Em execução agora" : "Concluído") + "</h4>" +
+      "<p>" + esc(e.texto) + "</p>" +
+      '<p class="detalhe-meta">' + esc(nome) + (e.quando ? " • " + esc(formatarQuando(e.quando)) : "") + "</p>";
+    var botoes = document.querySelectorAll(".passo");
+    botoes.forEach(function (b, j) { b.classList.toggle("sel", j === i); });
+  }
+
   function render(estado) {
     var membros = (estado.membros || []).slice();
     // Muse sempre no centro.
@@ -92,12 +109,19 @@
     if (inicioSolicitacao && isNaN(inicioSolicitacao)) inicioSolicitacao = null;
 
     var eventos = (estado.eventos || []).slice().reverse();
-    document.getElementById("eventos").innerHTML = eventos.map(function (e) {
+    var trabalhando = membros.some(function (m) { return m.status === "trabalhando"; });
+    window.__eventosPainel = eventos;
+    window.__trabalhandoPainel = trabalhando;
+    document.getElementById("eventos").innerHTML = eventos.map(function (e, i) {
       var nome = { muse: "Muse", gemini: "Gemini", openrouter: "OpenRouter" }[e.membro] || e.membro || "";
-      return "<li>" + (nome ? '<span class="quem">' + esc(nome) + "</span> — " : "") + esc(e.texto) +
-        (e.quando ? '<span class="quando">' + esc(formatarQuando(e.quando)) + "</span>" : "") + "</li>";
+      var ativo = i === 0 && trabalhando;
+      return '<li><button type="button" class="passo' + (ativo ? " ativo" : "") + (i === (window.__passoSel || 0) ? " sel" : "") + '" data-i="' + i + '">' +
+        '<span class="passo-icone">' + (ativo ? '<span class="girando"></span>' : "✓") + "</span>" +
+        '<span class="passo-texto">' + (ativo ? "<strong>Em execução:</strong> " : "") + esc(e.texto) +
+        '<span class="passo-meta">' + esc(nome) + (e.quando ? " • " + esc(formatarQuando(e.quando)) : "") + "</span></span></button></li>";
     }).join("");
     document.getElementById("eventosVazio").hidden = eventos.length > 0;
+    mostrarDetalhe(window.__passoSel || 0);
 
     var hist = estado.historico || [];
     document.getElementById("historico").innerHTML = hist.map(function (h) {
@@ -132,6 +156,7 @@
   }
 
   var lt=document.getElementById("logoTopo"); if(lt && window.LOGO_MRL) lt.src=window.LOGO_MRL;
+  document.getElementById("eventos").addEventListener("click", function (ev) { var b = ev.target.closest(".passo"); if (b) mostrarDetalhe(Number(b.dataset.i)); });
   render(DEMO);
   buscar();
   setInterval(buscar, 5000);
