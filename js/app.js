@@ -140,6 +140,24 @@
     document.getElementById("solCronometro").textContent = txt;
   }
 
+
+  function renderizarLimites(dados) {
+    var container = document.getElementById("lim-container");
+    if (!container || !dados) return;
+    container.innerHTML = "";
+    dados.forEach(function (item) {
+      var limite = item.limite > 0 ? item.limite : 1;
+      var pct = Math.min(Math.max((item.usado / limite) * 100, 0), 100);
+      var div = document.createElement("div");
+      div.className = "lim-item";
+      div.innerHTML = '<div class="lim-info"><span class="lim-nome">' + item.nome + '</span>' +
+        '<span class="lim-valores">' + item.usado + " / " + item.limite + " (" + pct.toFixed(1) + '%)</span></div>' +
+        '<div class="lim-barra-bg"><div class="lim-barra-fill' + (pct > 85 ? " lim-alerta" : "") + '" style="width:' + pct + '%"></div></div>' +
+        (item.nota ? '<div class="lim-nota">' + item.nota + "</div>" : "");
+      container.appendChild(div);
+    });
+  }
+
   function buscar() {
     if (!API) { render(DEMO); return; }
     fetch(API + "?acao=dados", { cache: "no-store" })
@@ -157,6 +175,7 @@
 
   var lt=document.getElementById("logoTopo"); if(lt && window.LOGO_MRL) lt.src=window.LOGO_MRL;
   document.getElementById("eventos").addEventListener("click", function (ev) { var b = ev.target.closest(".passo"); if (b) mostrarDetalhe(Number(b.dataset.i)); });
+  renderizarLimites((window.CONFIG_EQUIPE || {}).limites);
   render(DEMO);
   buscar();
   setInterval(buscar, 5000);

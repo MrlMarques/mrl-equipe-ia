@@ -161,3 +161,13 @@ input, select, textarea, button { font-size: 16px; }
 .detalhe-passo p { font-size: 14.5px; overflow-wrap: anywhere; }
 .detalhe-meta { color: #9a9a9a; font-size: 12.5px; margin-top: 8px; }
 @media (max-width: 640px) { .atividade { grid-template-columns: 1fr; } .detalhe-passo { position: static; order: -1; } }
+
+.lim-container{display:flex;flex-direction:column;gap:14px;width:100%}
+.lim-item{background:#111;border:1px solid #333;padding:10px;border-radius:4px;box-sizing:border-box;width:100%}
+.lim-info{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:6px;flex-wrap:wrap;gap:4px}
+.lim-nome{font-weight:bold;color:#FFD700}
+.lim-valores{color:#CCC}
+.lim-barra-bg{background:#222;border:1px solid #444;height:12px;width:100%;border-radius:2px;overflow:hidden;box-sizing:border-box}
+.lim-barra-fill{height:100%;width:0;background:#FFD700;transition:width .3s ease,background-color .3s ease}
+.lim-barra-fill.lim-alerta{background:#FF3333}
+.lim-nota{font-size:.75rem;color:#888;margin-top:4px}
