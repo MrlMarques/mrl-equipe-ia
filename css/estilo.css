@@ -82,3 +82,14 @@ input, select, textarea, button { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .membro.trabalhando .nucleo svg, .eq span, .ponto, .lampada i { animation: none !important; }
 }
+
+/* Animação profissional dos cartões (pedido do Murilo, 24/12/2026) */
+.membro { transition: border-color .6s ease, box-shadow .6s ease, transform .6s ease; }
+.membro.trabalhando { border-color: rgba(255,196,0,.55); box-shadow: 0 0 0 1px rgba(255,196,0,.15), 0 12px 32px rgba(0,0,0,.45); animation: respirar 3.2s ease-in-out infinite; }
+@keyframes respirar { 0%,100% { box-shadow: 0 0 0 1px rgba(255,196,0,.12), 0 12px 32px rgba(0,0,0,.45); } 50% { box-shadow: 0 0 0 1px rgba(255,196,0,.35), 0 12px 36px rgba(255,196,0,.08); } }
+.membro.trabalhando .nucleo svg { animation: none; }
+.membro .nucleo { transition: filter .6s ease, opacity .6s ease; }
+.membro.trabalhando .nucleo { filter: drop-shadow(0 0 10px rgba(255,196,0,.45)); }
+.membro.trabalhando .eq span { animation: fluxo 1.8s ease-in-out infinite; }
+@keyframes fluxo { 0%,100% { height: 7px; opacity: .45; } 50% { height: 13px; opacity: 1; } }
+.st-trabalhando i { animation: piscar 2.2s ease-in-out infinite; }
