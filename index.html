@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Equipe Multi-IA MRL — Ao Vivo</title>
+<meta name="description" content="Painel ao vivo da equipe multi-IA da MRL Marques: Muse, Gemini e OpenRouter trabalhando.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="css/estilo.css?v=1">
+</head>
+<body>
+<div class="circuito" aria-hidden="true"></div>
+<header class="topo">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#ffc400" stroke-width="5"/><circle cx="50" cy="50" r="11" fill="#ffc400"/><path d="M50 18v21M50 61v21M22 34l18 9M60 57l18 9M78 34L60 43M40 57L22 66" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+  </div>
+  <div>
+    <h1>EQUIPE MULTI-IA <span>MRL</span></h1>
+    <p class="sub">Sistemas sob medida para a sua empresa</p>
+  </div>
+  <div class="ao-vivo" id="aoVivo"><span class="ponto"></span>AO VIVO</div>
+</header>
+
+<main>
+  <section class="solicitacao" aria-live="polite">
+    <div class="sol-rotulo">SOLICITAÇÃO ATUAL</div>
+    <h2 id="solTitulo">Carregando…</h2>
+    <div class="sol-meta">
+      <span id="solCronometro" class="cronometro">00:00</span>
+      <span id="solEstado" class="sol-estado"></span>
+    </div>
+  </section>
+
+  <section class="equipe" id="equipe" aria-label="Membros da equipe"></section>
+
+  <section class="painel">
+    <h3>LINHA DO TEMPO</h3>
+    <ol class="eventos" id="eventos"></ol>
+    <p class="vazio" id="eventosVazio" hidden>Nenhum evento ainda nesta solicitação.</p>
+  </section>
+
+  <section class="painel">
+    <h3>HISTÓRICO</h3>
+    <ul class="historico" id="historico"></ul>
+    <p class="vazio" id="historicoVazio" hidden>Nenhuma solicitação concluída ainda.</p>
+  </section>
+
+  <p class="rodape">MRL Marques • Muse + Gemini + OpenRouter • atualiza a cada 5 segundos</p>
+</main>
+
+<script src="js/config.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>

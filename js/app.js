@@ -1,0 +1,119 @@
+(function () {
+  "use strict";
+  var API = (window.CONFIG_EQUIPE && window.CONFIG_EQUIPE.apiUrl) || "";
+
+  // Estado real atual (modo demonstração enquanto a URL do Apps Script não é ligada).
+  var DEMO = {
+    membros: [
+      { id: "gemini", nome: "Gemini", papel: "Pesquisa e revisão", status: "concluido", etapa: "Chave grátis criada e testada" },
+      { id: "muse", nome: "Muse", papel: "Maestro — coordena e constrói", status: "trabalhando", etapa: "Criando a versão PWA do painel" },
+      { id: "openrouter", nome: "OpenRouter", papel: "Segunda opinião — modelos grátis", status: "aguardando", etapa: "Ajuste de autenticação da chave" }
+    ],
+    solicitacaoAtual: { id: "2", titulo: "Versão PWA do painel no GitHub Pages", status: "ativa", inicio: "" },
+    eventos: [
+      { membro: "muse", texto: "Solicitação registrada: versão PWA do painel", quando: "" },
+      { membro: "gemini", texto: "Chave grátis testada e respondendo", quando: "" },
+      { membro: "openrouter", texto: "Aguardando ajuste de autenticação", quando: "" }
+    ],
+    historico: [
+      { titulo: "Criando este painel da equipe", resultado: "Painel entregue ao Murilo" }
+    ]
+  };
+
+  var ROTULOS = { ocioso: "Ocioso", trabalhando: "Trabalhando", aguardando: "Aguardando", concluido: "Concluído", erro: "Erro" };
+  var INICIAIS = { muse: "M", gemini: "G", openrouter: "O" };
+  var inicioLocal = Date.now();
+  var inicioSolicitacao = null;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function hexagono() {
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#ffc400" stroke-width="4"/>' +
+      '<path d="M50 16v20M50 64v20M20 32l17 9M63 59l17 9M80 32L63 41M37 59L20 68" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="16" r="4" fill="#fff"/><circle cx="50" cy="84" r="4" fill="#fff"/>' +
+      '<circle cx="20" cy="32" r="4" fill="#fff"/><circle cx="80" cy="68" r="4" fill="#fff"/>' +
+      '<circle cx="80" cy="32" r="4" fill="#fff"/><circle cx="20" cy="68" r="4" fill="#fff"/></svg>';
+  }
+
+  function render(estado) {
+    var membros = (estado.membros || []).slice();
+    // Muse sempre no centro.
+    membros.sort(function (a, b) {
+      var ordem = { gemini: 0, muse: 1, openrouter: 2 };
+      return (ordem[a.id] != null ? ordem[a.id] : 9) - (ordem[b.id] != null ? ordem[b.id] : 9);
+    });
+    document.getElementById("equipe").innerHTML = membros.map(function (m) {
+      var st = ROTULOS[m.status] ? m.status : "ocioso";
+      return '<article class="membro ' + st + '">' +
+        '<div class="nucleo">' + hexagono() + '<div class="centro">' + esc(INICIAIS[m.id] || (m.nome || "?").charAt(0)) + "</div></div>" +
+        "<h3>" + esc(m.nome) + "</h3>" +
+        '<p class="papel">' + esc(m.papel) + "</p>" +
+        '<span class="lampada st-' + st + '"><i></i>' + ROTULOS[st] + "</span>" +
+        '<p class="etapa">' + esc(m.etapa || "") + "</p>" +
+        '<div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>' +
+        "</article>";
+    }).join("");
+
+    var atual = estado.solicitacaoAtual;
+    document.getElementById("solTitulo").textContent = atual ? atual.titulo : "Nenhuma solicitação ativa";
+    document.getElementById("solEstado").textContent = atual ? "equipe trabalhando…" : "equipe aguardando a próxima solicitação";
+    inicioSolicitacao = atual && atual.inicio ? new Date(atual.inicio).getTime() : null;
+    if (inicioSolicitacao && isNaN(inicioSolicitacao)) inicioSolicitacao = null;
+
+    var eventos = estado.eventos || [];
+    document.getElementById("eventos").innerHTML = eventos.map(function (e) {
+      var nome = { muse: "Muse", gemini: "Gemini", openrouter: "OpenRouter" }[e.membro] || e.membro || "";
+      return "<li>" + (nome ? '<span class="quem">' + esc(nome) + "</span> — " : "") + esc(e.texto) +
+        (e.quando ? '<span class="quando">' + esc(e.quando) + "</span>" : "") + "</li>";
+    }).join("");
+    document.getElementById("eventosVazio").hidden = eventos.length > 0;
+
+    var hist = estado.historico || [];
+    document.getElementById("historico").innerHTML = hist.map(function (h) {
+      return '<li><span class="ok">✔</span> ' + esc(h.titulo) +
+        (h.resultado ? '<span class="resultado">' + esc(h.resultado) + "</span>" : "") + "</li>";
+    }).join("");
+    document.getElementById("historicoVazio").hidden = hist.length > 0;
+  }
+
+  function cronometro() {
+    var base = inicioSolicitacao || inicioLocal;
+    var seg = Math.max(0, Math.floor((Date.now() - base) / 1000));
+    var h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60), s = seg % 60;
+    var txt = (h > 0 ? String(h).padStart(2, "0") + ":" : "") +
+      String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    document.getElementById("solCronometro").textContent = txt;
+  }
+
+  function buscar() {
+    if (!API) { render(DEMO); return; }
+    fetch(API + "?acao=dados", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (dados) {
+        if (dados && dados.ok) {
+          document.getElementById("aoVivo").classList.remove("off");
+          render(dados);
+        }
+      })
+      .catch(function () {
+        document.getElementById("aoVivo").classList.add("off");
+      });
+  }
+
+  render(DEMO);
+  buscar();
+  setInterval(buscar, 5000);
+  setInterval(cronometro, 1000);
+  cronometro();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
