@@ -142,3 +142,4 @@ input, select, textarea, button { font-size: 16px; }
 
 /* Arte dos agentes: logo oficial + inicial integrada */
 .nucleo.arte-agente { width: 118px; height: 118px; }
+.nucleo.arte-agente { width: 150px; height: 132px; }
