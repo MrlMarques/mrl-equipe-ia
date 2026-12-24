@@ -1,4 +1,4 @@
-const CACHE = "mrl-equipe-ia-v12";
+const CACHE = "mrl-equipe-ia-v13";
 const ARQUIVOS = [
   "./",
   "./index.html",

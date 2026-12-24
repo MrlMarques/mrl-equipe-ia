@@ -62,8 +62,10 @@ function estado_() {
   var eventosAtual = atual
     ? eventos.filter(function (e) { return String(e.solicitacao_id) === String(atual.id); })
     : [];
+  var novas = solicitacoes.filter(function (s) { return s.status === "nova"; });
   return {
     ok: true,
+    solicitacoesNovas: novas,
     membros: membros,
     solicitacaoAtual: atual,
     eventos: eventosAtual,
@@ -163,6 +165,23 @@ function doPost(e) {
     corpo = JSON.parse(e.postData.contents);
   } catch (err) {
     return json_({ ok: false, erro: "json_invalido" });
+  }
+  // Ação pública do painel: registrar pedido sem senha (só cria solicitação "nova").
+  if (corpo.acao === "novaSolicitacao") {
+    var titulo = String(corpo.titulo || "").trim();
+    if (titulo.length < 3 || titulo.length > 200) {
+      return json_({ ok: false, erro: "titulo_invalido" });
+    }
+    var travaPublica = LockService.getScriptLock();
+    travaPublica.waitLock(10000);
+    try {
+      var idNovo = proximoId_("Solicitacoes");
+      aba_("Solicitacoes").appendRow([idNovo, titulo, "nova", agora_(), "", ""]);
+      adicionarEvento_("murilo", "Nova solicitação pelo painel: " + titulo, idNovo);
+      return json_({ ok: true, id: idNovo });
+    } finally {
+      travaPublica.releaseLock();
+    }
   }
   var senha = PropertiesService.getScriptProperties().getProperty("SENHA_EQUIPE");
   if (!senha) return json_({ ok: false, erro: "senha_nao_configurada" });

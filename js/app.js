@@ -158,6 +158,35 @@
     });
   }
 
+
+  function enviarNova() {
+    var campo = document.getElementById("novaTitulo");
+    var botao = document.getElementById("novaEnviar");
+    var msg = document.getElementById("novaMsg");
+    var titulo = (campo.value || "").trim();
+    if (titulo.length < 3) { msg.hidden = false; msg.textContent = "Escreva a solicitação primeiro."; return; }
+    botao.disabled = true; msg.hidden = false; msg.textContent = "Enviando...";
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ acao: "novaSolicitacao", titulo: titulo }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok) { campo.value = ""; msg.textContent = "Solicitação enviada! A equipe vai executar e registrar os passos aqui."; buscar(); }
+        else { msg.textContent = "Não consegui enviar agora. Tente de novo em instantes."; }
+      })
+      .catch(function () { msg.textContent = "Não consegui enviar agora. Tente de novo em instantes."; })
+      .finally(function () { botao.disabled = false; });
+  }
+  function renderNovas(novas) {
+    var lista = document.getElementById("novasLista");
+    if (!lista) return;
+    lista.innerHTML = "";
+    (novas || []).forEach(function (s) {
+      var li = document.createElement("li");
+      li.textContent = "⏳ " + s.titulo;
+      lista.appendChild(li);
+    });
+  }
+
   function buscar() {
     if (!API) { render(DEMO); return; }
     fetch(API + "?acao=dados", { cache: "no-store" })
@@ -165,7 +194,7 @@
       .then(function (dados) {
         if (dados && dados.ok) {
           document.getElementById("aoVivo").classList.remove("off");
-          render(dados);
+          render(dados); renderNovas(dados.solicitacoesNovas);
         }
       })
       .catch(function () {
@@ -176,6 +205,8 @@
   var lt=document.getElementById("logoTopo"); if(lt && window.LOGO_MRL) lt.src=window.LOGO_MRL;
   document.getElementById("eventos").addEventListener("click", function (ev) { var b = ev.target.closest(".passo"); if (b) mostrarDetalhe(Number(b.dataset.i)); });
   renderizarLimites((window.CONFIG_EQUIPE || {}).limites);
+  document.getElementById("novaEnviar").addEventListener("click", enviarNova);
+  document.getElementById("novaTitulo").addEventListener("keydown", function (ev) { if (ev.key === "Enter") enviarNova(); });
   render(DEMO);
   buscar();
   setInterval(buscar, 5000);

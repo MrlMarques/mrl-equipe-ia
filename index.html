@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="css/estilo.css?v=12">
+<link rel="stylesheet" href="css/estilo.css?v=13">
 </head>
 <body>
 <div class="circuito" aria-hidden="true"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
@@ -49,6 +49,16 @@
     <p class="vazio" id="eventosVazio" hidden>Nenhum evento ainda nesta solicitação.</p>
   </section>
 
+  <section class="painel">
+    <h3>NOVA SOLICITAÇÃO</h3>
+    <div class="nova-sol">
+      <input id="novaTitulo" type="text" maxlength="200" placeholder="O que você quer que a equipe faça?" autocomplete="off">
+      <button id="novaEnviar" type="button">Enviar</button>
+    </div>
+    <p class="nova-msg" id="novaMsg" hidden></p>
+    <ul class="historico" id="novasLista"></ul>
+  </section>
+
   <section class="painel lim-painel">
     <h3>LIMITES GRÁTIS DO DIA</h3>
     <div id="lim-container" class="lim-container"></div>
@@ -66,6 +76,6 @@
 <script src="js/logo.js?v=8"></script>
 <script src="js/artes.js?v=10"></script>
 <script src="js/config.js?v=3"></script>
-<script src="js/app.js?v=12"></script>
+<script src="js/app.js?v=13"></script>
 </body>
 </html>
