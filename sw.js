@@ -1,8 +1,8 @@
-const CACHE = "mrl-equipe-ia-v6";
+const CACHE = "mrl-equipe-ia-v7";
 const ARQUIVOS = [
   "./",
   "./index.html",
-  "./css/estilo.css?v=6",
+  "./css/estilo.css?v=7",
   "./js/config.js?v=2",
   "./js/app.js?v=6",
   "./manifest.json",
