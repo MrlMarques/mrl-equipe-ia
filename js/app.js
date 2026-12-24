@@ -65,7 +65,7 @@
     inicioSolicitacao = atual && atual.inicio ? new Date(atual.inicio).getTime() : null;
     if (inicioSolicitacao && isNaN(inicioSolicitacao)) inicioSolicitacao = null;
 
-    var eventos = estado.eventos || [];
+    var eventos = (estado.eventos || []).slice().reverse();
     document.getElementById("eventos").innerHTML = eventos.map(function (e) {
       var nome = { muse: "Muse", gemini: "Gemini", openrouter: "OpenRouter" }[e.membro] || e.membro || "";
       return "<li>" + (nome ? '<span class="quem">' + esc(nome) + "</span> — " : "") + esc(e.texto) +
