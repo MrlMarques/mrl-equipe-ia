@@ -40,6 +40,19 @@
       '<circle cx="80" cy="32" r="4" fill="#fff"/><circle cx="20" cy="68" r="4" fill="#fff"/></svg>';
   }
 
+  function circuito() {
+    return '<svg class="trilhas" viewBox="0 0 300 220" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="trilha" d="M0 36 H84 L112 64 H196 L224 36 H300"/>' +
+      '<path class="trilha" d="M0 184 H70 L98 156 H202 L230 184 H300"/>' +
+      '<path class="trilha fina" d="M28 220 V150 L56 122 V66 L28 38 V0"/>' +
+      '<path class="trilha fina" d="M272 220 V150 L244 122 V66 L272 38 V0"/>' +
+      '<path class="pulso" d="M0 36 H84 L112 64 H196 L224 36 H300"/>' +
+      '<path class="pulso p2" d="M300 184 H230 L202 156 H98 L70 184 H0"/>' +
+      '<circle class="no" cx="84" cy="36" r="4"/><circle class="no" cx="224" cy="36" r="4"/>' +
+      '<circle class="no" cx="70" cy="184" r="4"/><circle class="no" cx="230" cy="184" r="4"/>' +
+      '<circle class="no" cx="28" cy="122" r="3.5"/><circle class="no" cx="272" cy="122" r="3.5"/></svg>';
+  }
+
   function render(estado) {
     var membros = (estado.membros || []).slice();
     // Muse sempre no centro.
@@ -49,7 +62,7 @@
     });
     document.getElementById("equipe").innerHTML = membros.map(function (m) {
       var st = ROTULOS[m.status] ? m.status : "ocioso";
-      return '<article class="membro ' + st + '">' +
+      return '<article class="membro ' + st + '">' + circuito() +
         '<div class="nucleo">' + hexagono() + '<div class="centro">' + esc(INICIAIS[m.id] || (m.nome || "?").charAt(0)) + "</div></div>" +
         "<h3>" + esc(m.nome) + "</h3>" +
         '<p class="papel">' + esc(m.papel) + "</p>" +

@@ -93,3 +93,17 @@ input, select, textarea, button { font-size: 16px; }
 .membro.trabalhando .eq span { animation: fluxo 1.8s ease-in-out infinite; }
 @keyframes fluxo { 0%,100% { height: 7px; opacity: .45; } 50% { height: 13px; opacity: 1; } }
 .st-trabalhando i { animation: piscar 2.2s ease-in-out infinite; }
+
+/* Linhas de circuito da logo MRL nos cartões (24/12/2026) */
+.membro { position: relative; overflow: hidden; }
+.membro > *:not(.trilhas) { position: relative; z-index: 1; }
+.trilhas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .5; pointer-events: none; }
+.trilhas .trilha { fill: none; stroke: rgba(255,196,0,.28); stroke-width: 1.6; }
+.trilhas .trilha.fina { stroke: rgba(255,255,255,.16); stroke-width: 1.2; }
+.trilhas .no { fill: #0a0a0a; stroke: rgba(255,196,0,.65); stroke-width: 1.6; }
+.trilhas .pulso { fill: none; stroke: #ffc400; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 26 340; stroke-dashoffset: 366; opacity: 0; }
+.membro.trabalhando .trilhas { opacity: 1; }
+.membro.trabalhando .trilhas .pulso { opacity: 1; animation: pulsoCircuito 2.6s linear infinite; filter: drop-shadow(0 0 5px rgba(255,196,0,.8)); }
+.membro.trabalhando .trilhas .pulso.p2 { animation-delay: 1.3s; }
+@keyframes pulsoCircuito { to { stroke-dashoffset: -366; } }
+.membro.ocioso .trilhas, .membro.aguardando .trilhas { opacity: .28; }
