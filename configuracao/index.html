@@ -43,14 +43,15 @@
 
       /* ---------- alternador ---------- */
       .abas {
-        position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+        position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
         background: rgba(16,16,16,.92); backdrop-filter: blur(8px);
         border: 1px solid #2a2a2a; border-radius: 14px; padding: 6px; margin: 20px 0 26px;
       }
       .abas button {
         border: 0; border-radius: 10px; background: transparent; color: #cfcfcf;
-        font-weight: 700; font-size: 15px; padding: 10px 8px; line-height: 1.25;
+        font-weight: 700; font-size: 14px; padding: 10px 6px; line-height: 1.25; min-width: 0;
       }
+      @media (min-width: 640px) { .abas button { font-size: 15px; padding: 10px 8px; } }
       .abas button small { display: block; font-weight: 500; font-size: 12px; color: #8f8f8f; margin-top: 2px; }
       .abas button[aria-selected="true"] { background: #ffc400; color: #141414; }
       .abas button[aria-selected="true"] small { color: #4d3d00; }
@@ -279,6 +280,174 @@
       }
       .chip b { color: #74c0fc; font-weight: 500; }
 
+      /* ================= MODELO DESIGN.md =================
+         Método do repositório VoltAgent/awesome-design-md: um documento de
+         texto define tema, cores, tipografia, componentes, layout,
+         profundidade, regras, responsivo e prompt para o agente.
+         Padrão visual: minimalista e preciso (neutros quase pretos,
+         hairlines, um único acento índigo, tipografia apertada). */
+      .dmd {
+        --d-fundo:#0b0c0e; --d-painel:#111214; --d-painel-2:#16181b;
+        --d-linha:rgba(255,255,255,.08); --d-linha-forte:rgba(255,255,255,.14);
+        --d-texto:#f7f8f8; --d-texto-2:#c9ccd1; --d-texto-3:#8a8f98;
+        --d-acento:#6e7bf2; --d-acento-forte:#5e6ad2;
+        --d-verde:#4cb782; --d-ambar:#f2c94c; --d-vermelho:#eb5757;
+        background: var(--d-fundo); color: var(--d-texto);
+        border: 1px solid var(--d-linha-forte); border-radius: 16px; overflow: hidden;
+        font-family: "Archivo", system-ui, sans-serif;
+        box-shadow: 0 24px 60px rgba(0,0,0,.5);
+      }
+      .dmd-app { display: grid; grid-template-columns: 1fr; }
+      @media (min-width: 860px) { .dmd-app { grid-template-columns: 232px minmax(0,1fr); } }
+      .dmd-lateral { border-bottom: 1px solid var(--d-linha); padding: 14px 14px 10px; background: #0e0f11; }
+      @media (min-width: 860px) { .dmd-lateral { border-bottom: 0; border-right: 1px solid var(--d-linha); padding: 18px 12px; } }
+      .dmd-espaco { display: flex; align-items: center; gap: 9px; padding: 2px 8px 14px; }
+      .dmd-espaco .marca {
+        width: 24px; height: 24px; border-radius: 6px; flex: none; display: grid; place-items: center;
+        background: linear-gradient(135deg, #8b96ff, var(--d-acento-forte)); color: #fff;
+        font-size: 12px; font-weight: 800;
+      }
+      .dmd-espaco b { font-size: 14px; letter-spacing: -.01em; }
+      .dmd-espaco small { display: block; color: var(--d-texto-3); font-size: 11.5px; font-weight: 500; }
+      .dmd-busca {
+        display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+        background: var(--d-painel-2); border: 1px solid var(--d-linha); border-radius: 8px;
+        color: var(--d-texto-3); font-size: 13px; padding: 0 10px; margin-bottom: 14px; min-height: 36px;
+      }
+      .dmd-busca svg { width: 15px; height: 15px; flex: none; }
+      .dmd-busca kbd {
+        margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: 10.5px;
+        border: 1px solid var(--d-linha-forte); border-bottom-width: 2px; border-radius: 4px;
+        padding: 1px 5px; color: var(--d-texto-2); background: #0b0c0e;
+      }
+      .dmd-grupo { font-size: 11px; font-weight: 600; color: var(--d-texto-3); padding: 10px 8px 5px; letter-spacing: .02em; }
+      .dmd-menu { display: flex; flex-wrap: wrap; gap: 2px; }
+      @media (min-width: 860px) { .dmd-menu { flex-direction: column; flex-wrap: nowrap; } .dmd-grupo { padding-top: 14px; } }
+      .dmd-menu button {
+        display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent;
+        color: var(--d-texto-2); font-size: 13.5px; font-weight: 500; border-radius: 7px;
+        padding: 0 8px; min-height: 36px; text-align: left; letter-spacing: -.005em;
+      }
+      .dmd-menu button svg { width: 16px; height: 16px; color: var(--d-texto-3); flex: none; }
+      .dmd-menu button:hover { background: rgba(255,255,255,.05); color: var(--d-texto); }
+      .dmd-menu button.ativo { background: rgba(255,255,255,.07); color: var(--d-texto); }
+      .dmd-menu button.ativo svg { color: var(--d-acento); }
+      .dmd-menu .conta {
+        margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--d-texto-3);
+      }
+      @media (max-width: 859px) { .dmd-menu .conta { margin-left: 2px; } .dmd-grupo { display: none; } }
+      .dmd-main { min-width: 0; display: flex; flex-direction: column; }
+      .dmd-topo {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+        padding: 14px 18px; border-bottom: 1px solid var(--d-linha);
+      }
+      .dmd-topo .trilha { font-size: 13px; color: var(--d-texto-3); display: flex; align-items: center; gap: 7px; min-width: 0; }
+      .dmd-topo .trilha b { color: var(--d-texto); font-weight: 600; }
+      .dmd-topo .acoes { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+      .dmd-btn {
+        display: inline-flex; align-items: center; gap: 7px; border-radius: 8px; padding: 0 13px;
+        font-size: 13.5px; font-weight: 600; min-height: 36px; letter-spacing: -.005em;
+        border: 1px solid var(--d-linha-forte); background: transparent; color: var(--d-texto);
+      }
+      .dmd-btn svg { width: 15px; height: 15px; }
+      .dmd-btn:hover { background: rgba(255,255,255,.06); }
+      .dmd-btn-primario { background: var(--d-acento-forte); border-color: transparent; color: #fff; }
+      .dmd-btn-primario:hover { background: var(--d-acento); }
+      .dmd-corpo { padding: 22px 18px 26px; }
+      @media (min-width: 860px) { .dmd-corpo { padding: 28px 32px 34px; } }
+      .dmd-corpo h3 {
+        margin: 0; font-size: clamp(24px, 4vw, 32px); font-weight: 700;
+        letter-spacing: -.032em; line-height: 1.12;
+      }
+      .dmd-corpo .sub { margin: 7px 0 0; color: var(--d-texto-3); font-size: 14px; line-height: 1.55; max-width: 560px; }
+      .dmd-numeros {
+        display: grid; grid-template-columns: repeat(2, 1fr); margin: 24px 0 4px;
+        border-top: 1px solid var(--d-linha); border-bottom: 1px solid var(--d-linha);
+      }
+      @media (min-width: 640px) { .dmd-numeros { grid-template-columns: repeat(4, 1fr); } }
+      .dmd-num { padding: 14px 14px 14px 0; min-width: 0; }
+      .dmd-num + .dmd-num { border-left: 1px solid var(--d-linha); padding-left: 14px; }
+      @media (max-width: 639px) { .dmd-num:nth-child(3) { border-left: 0; padding-left: 0; } }
+      .dmd-num .rot { font-size: 11.5px; color: var(--d-texto-3); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+      .dmd-num .rot i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+      .dmd-num .val { font-size: 24px; font-weight: 700; letter-spacing: -.03em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+      .dmd-num .det { font-size: 12px; color: var(--d-texto-3); margin-top: 2px; }
+      .dmd-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 6px; align-items: center; }
+      .dmd-filtros button {
+        border: 1px solid var(--d-linha); background: transparent; color: var(--d-texto-2);
+        font-size: 13px; font-weight: 500; border-radius: 999px; padding: 0 13px; min-height: 36px;
+      }
+      .dmd-filtros button:hover { border-color: var(--d-linha-forte); color: var(--d-texto); }
+      .dmd-filtros button.ativo { background: var(--d-texto); color: #0b0c0e; border-color: var(--d-texto); font-weight: 600; }
+      .dmd-filtros .busca-lista { position: relative; margin-left: auto; flex: 1 1 170px; max-width: 260px; }
+      .dmd-filtros .busca-lista svg {
+        position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+        width: 15px; height: 15px; color: var(--d-texto-3); pointer-events: none;
+      }
+      .dmd-filtros .busca-lista input {
+        width: 100%; min-height: 36px; background: var(--d-painel); border: 1px solid var(--d-linha);
+        border-radius: 8px; color: var(--d-texto); font-size: 14px; padding: 0 10px 0 31px; font-family: inherit;
+      }
+      .dmd-filtros .busca-lista input::placeholder { color: var(--d-texto-3); }
+      .dmd-filtros .busca-lista input:focus { border-color: var(--d-acento); outline: none; box-shadow: 0 0 0 3px rgba(110,123,242,.25); }
+      .dmd-lista { list-style: none; margin: 8px 0 0; padding: 0; }
+      .dmd-lista li {
+        display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 11px;
+        padding: 11px 8px; border-bottom: 1px solid var(--d-linha); border-radius: 6px;
+      }
+      .dmd-lista li:hover { background: rgba(255,255,255,.03); }
+      .dmd-status {
+        width: 20px; height: 20px; min-height: 20px; border-radius: 50%; flex: none; padding: 0;
+        border: 1.6px solid var(--d-texto-3); background: transparent; display: grid; place-items: center; color: transparent;
+      }
+      .dmd-status svg { width: 11px; height: 11px; }
+      li[data-estado="andamento"] .dmd-status { border-color: var(--d-ambar); }
+      li[data-estado="andamento"] .dmd-status::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--d-ambar); }
+      li[data-estado="concluida"] .dmd-status { background: var(--d-acento-forte); border-color: var(--d-acento-forte); color: #fff; }
+      .dmd-tarefa { min-width: 0; }
+      .dmd-tarefa b { display: block; font-size: 14px; font-weight: 550; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      li[data-estado="concluida"] .dmd-tarefa b { color: var(--d-texto-3); text-decoration: line-through; text-decoration-thickness: 1px; }
+      .dmd-tarefa small { color: var(--d-texto-3); font-size: 12px; font-family: "IBM Plex Mono", monospace; }
+      .dmd-meta { display: flex; align-items: center; gap: 10px; flex: none; }
+      .dmd-rotulo {
+        font-size: 11.5px; font-weight: 500; color: var(--d-texto-2);
+        border: 1px solid var(--d-linha-forte); border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+      }
+      .dmd-rotulo i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+      .dmd-prio { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+      .dmd-prio i { width: 3px; border-radius: 1px; background: rgba(255,255,255,.18); }
+      .dmd-prio i.on { background: var(--d-texto-2); }
+      .dmd-prio i:nth-child(1) { height: 5px; } .dmd-prio i:nth-child(2) { height: 8px; } .dmd-prio i:nth-child(3) { height: 12px; }
+      .dmd-avatar {
+        width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none;
+        font-size: 9.5px; font-weight: 700; color: #fff; letter-spacing: .02em;
+      }
+      @media (max-width: 560px) { .dmd-rotulo { display: none; } }
+      .dmd-vazio { display: none; color: var(--d-texto-3); font-size: 14px; padding: 22px 8px; }
+      .dmd-progresso { margin-top: 22px; border: 1px solid var(--d-linha); border-radius: 12px; padding: 16px 18px; background: var(--d-painel); }
+      .dmd-progresso .cab { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; }
+      .dmd-progresso b { font-size: 14px; letter-spacing: -.01em; }
+      .dmd-progresso .pct { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--d-texto-3); }
+      .dmd-barra { height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); margin-top: 12px; overflow: hidden; }
+      .dmd-barra i { display: block; height: 100%; border-radius: 999px; background: var(--d-acento); transition: width .35s ease; }
+      .dmd-progresso p { margin: 10px 0 0; font-size: 12.5px; color: var(--d-texto-3); line-height: 1.55; }
+      .dmd-secoes { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+      @media (min-width: 760px) { .dmd-secoes { grid-template-columns: 1fr 1fr; } }
+      .dmd-secoes li { background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 13px 16px; font-size: 14px; line-height: 1.55; color: #c9ccd1; }
+      .dmd-secoes .n { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: #8b96ff; display: block; margin-bottom: 3px; }
+      .dmd-secoes b { color: #f5f5f5; }
+      .faz-nao { display: grid; gap: 14px; }
+      @media (min-width: 760px) { .faz-nao { grid-template-columns: 1fr 1fr; } }
+      .faz-nao .cartao h3 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+      .faz-nao .cartao h3 svg { width: 18px; height: 18px; }
+      .faz-nao ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+      .faz-nao li { font-size: 14.5px; line-height: 1.55; color: #d8d8d8; padding-left: 18px; position: relative; }
+      .faz-nao li::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; }
+      .faz li::before { background: #4cb782; }
+      .nao li::before { background: #eb5757; }
+      pre.codigo.md { white-space: pre-wrap; }
+      pre.codigo.md .h { color: #8b96ff; font-weight: 600; }
+
       /* ---------- referências ---------- */
       .refs { border-top: 1px solid #262626; margin-top: 8px; padding-top: 30px; }
       .refs-grade { display: grid; gap: 10px; }
@@ -335,12 +504,13 @@
     <div class="wrap">
       <header class="topo">
         <h1>Configuração front-end <span class="amarelo">MRL</span> e modelo de referência</h1>
-        <p class="intro">Duas folhas alternáveis: o padrão oficial da MRL Marques (preto e amarelo) para a equipe usar em todo projeto novo, e um modelo completo com outra identidade visual, montado a partir das referências buscadas no GitHub — cores, ícones e configurações padrão.</p>
+        <p class="intro">Três folhas alternáveis: o padrão oficial da MRL Marques (preto e amarelo) para a equipe usar em todo projeto novo, um modelo completo com outra identidade visual montado das referências de cores, ícones e configurações, e um terceiro modelo construído pelo método DESIGN.md do repositório que você encontrou.</p>
       </header>
 
       <div class="abas" role="tablist" aria-label="Escolher folha">
         <button type="button" role="tab" id="aba-mrl" aria-selected="true" aria-controls="painel-mrl">1 · Folha MRL<small>identidade preto e amarelo</small></button>
         <button type="button" role="tab" id="aba-ref" aria-selected="false" aria-controls="painel-ref">2 · Modelo de referência<small>outra identidade, azul e branco</small></button>
+        <button type="button" role="tab" id="aba-dmd" aria-selected="false" aria-controls="painel-dmd">3 · Modelo DESIGN.md<small>método do repositório</small></button>
       </div>
 
       <!-- ===================== 1 · FOLHA MRL ===================== -->
@@ -661,10 +831,232 @@
         </section>
       </main>
 
+      <!-- ===================== 3 · MODELO DESIGN.md ===================== -->
+      <main class="painel" id="painel-dmd" role="tabpanel" aria-labelledby="aba-dmd" hidden>
+        <section class="bloco">
+          <h2><span class="num">01</span>Uma tela gerada a partir de um DESIGN.md</h2>
+          <p class="desc">O repositório <strong>VoltAgent/awesome-design-md</strong> reúne arquivos <code>DESIGN.md</code>: um documento de texto simples que descreve o sistema de design inteiro — tema, cores com função, tipografia, componentes, espaçamento, profundidade, regras do que fazer e não fazer, comportamento responsivo e um guia de prompt para o agente. Você coloca o arquivo na raiz do projeto e pede “construa seguindo o DESIGN.md”; a interface sai consistente sem depender de Figma nem de JSON. A tela abaixo foi montada assim: primeiro escrevi o documento (ele está copiável na seção 03), depois construí só com o que está nele — padrão minimalista e preciso, neutros quase pretos, linhas finas, um único acento índigo, sem copiar marca nem logo de ninguém. Os dados são de exemplo; filtro, busca e concluir tarefa funcionam de verdade.</p>
+
+          <div class="dmd">
+            <div class="dmd-app">
+              <aside class="dmd-lateral">
+                <div class="dmd-espaco">
+                  <span class="marca">O</span>
+                  <span><b>Operação</b><small>espaço de trabalho</small></span>
+                </div>
+                <button type="button" class="dmd-busca" id="dmd-cmdk"><svg><use href="#i-busca"/></svg>Buscar ou comandar<kbd>Ctrl K</kbd></button>
+                <nav class="dmd-menu" id="dmd-menu" aria-label="Menu do modelo DESIGN.md">
+                  <button type="button" class="ativo"><svg><use href="#i-inicio"/></svg>Caixa de entrada<span class="conta">3</span></button>
+                  <button type="button"><svg><use href="#i-check"/></svg>Minhas tarefas</button>
+                  <button type="button"><svg><use href="#i-calendario"/></svg>Ciclos</button>
+                </nav>
+                <div class="dmd-grupo">Projetos</div>
+                <nav class="dmd-menu" aria-label="Projetos do modelo">
+                  <button type="button"><svg><use href="#i-camada"/></svg>Agenda do salão</button>
+                  <button type="button"><svg><use href="#i-arquivo"/></svg>Orçamentos</button>
+                  <button type="button"><svg><use href="#i-caixa"/></svg>Catálogo</button>
+                  <button type="button"><svg><use href="#i-ajustes"/></svg>Ajustes</button>
+                </nav>
+              </aside>
+
+              <div class="dmd-main">
+                <div class="dmd-topo">
+                  <span class="trilha">Operação <span aria-hidden="true">›</span> <b>Ciclo atual</b></span>
+                  <span class="acoes">
+                    <button type="button" class="dmd-btn">Compartilhar</button>
+                    <button type="button" class="dmd-btn dmd-btn-primario" id="dmd-nova"><svg><use href="#i-mais"/></svg>Nova tarefa</button>
+                  </span>
+                </div>
+
+                <div class="dmd-corpo">
+                  <h3>Tarefas do ciclo</h3>
+                  <p class="sub">Tudo que precisa sair nesta semana, em ordem de prioridade. Sem card colorido, sem gradiente: hierarquia só com tipografia, espaço e linha fina.</p>
+
+                  <div class="dmd-numeros">
+                    <div class="dmd-num"><span class="rot"><i style="background:#8a8f98"></i>Total</span><div class="val" id="dmd-n-total">8</div><div class="det">neste ciclo</div></div>
+                    <div class="dmd-num"><span class="rot"><i style="background:#f2c94c"></i>Em andamento</span><div class="val" id="dmd-n-andamento">3</div><div class="det">começadas</div></div>
+                    <div class="dmd-num"><span class="rot"><i style="background:#6e7bf2"></i>Concluídas</span><div class="val" id="dmd-n-concluidas">2</div><div class="det">entregues</div></div>
+                    <div class="dmd-num"><span class="rot"><i style="background:#eb5757"></i>Atrasadas</span><div class="val">1</div><div class="det">venceu ontem</div></div>
+                  </div>
+
+                  <div class="dmd-filtros" id="dmd-filtros" role="group" aria-label="Filtrar tarefas por estado">
+                    <button type="button" class="ativo" data-filtro="todas">Todas</button>
+                    <button type="button" data-filtro="andamento">Em andamento</button>
+                    <button type="button" data-filtro="aguardando">Aguardando</button>
+                    <button type="button" data-filtro="concluida">Concluídas</button>
+                    <span class="busca-lista">
+                      <svg><use href="#i-busca"/></svg>
+                      <input id="dmd-busca" type="search" placeholder="Filtrar tarefas…" aria-label="Filtrar tarefas pelo nome" />
+                    </span>
+                  </div>
+
+                  <ul class="dmd-lista" id="dmd-lista">
+                    <li data-estado="andamento"><button type="button" class="dmd-status" aria-label="Concluir: revisar tela de login do painel"><svg><use href="#i-check"/></svg></button><span class="dmd-tarefa"><b>Revisar tela de login do painel</b><small>OP-142 · vence hoje</small></span><span class="dmd-meta"><span class="dmd-rotulo"><i style="background:#eb5757"></i>Correção</span><span class="dmd-prio" title="Prioridade alta"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="dmd-avatar" style="background:#5e6ad2">MM</span></span></li>
+                    <li data-estado="andamento"><button type="button" class="dmd-status" aria-label="Concluir: publicar catálogo com fotos novas"><svg><use href="#i-check"/></svg></button><span class="dmd-tarefa"><b>Publicar catálogo com fotos novas</b><small>OP-138 · vence amanhã</small></span><span class="dmd-meta"><span class="dmd-rotulo"><i style="background:#6e7bf2"></i>Entrega</span><span class="dmd-prio" title="Prioridade alta"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="dmd-avatar" style="background:#0c8599">AC</span></span></li>
+                    <li data-estado="aguardando"><button type="button" class="dmd-status" aria-label="Concluir: confirmar preços com a cliente"><svg><use href="#i-check"/></svg></button><span class="dmd-tarefa"><b>Confirmar preços com a cliente</b><small>OP-145 · aguardando retorno</small></span><span class="dmd-meta"><span class="dmd-rotulo"><i style="background:#f2c94c"></i>Cliente</span><span class="dmd-prio" title="Prioridade média"><i class="on"></i><i class="on"></i><i></i></span><span class="dmd-avatar" style="background:#e8590c">JO</span></span></li>
+                    <li data-estado="andamento"><button type="button" class="dmd-status" aria-label="Concluir: testar impressão do orçamento no celular"><svg><use href="#i-check"/></svg></button><span class="dmd-tarefa"><b>Testar impressão do orçamento no celular</b><small>OP-140 · vence quinta</small></span><span class="dmd-meta"><span class="dmd-rotulo"><i style="background:#4cb782"></i>Teste</span><span class="dmd-prio" title="Prioridade média"><i class="on"></i><i class="on"></i><i></i></span><span class="dmd-avatar" style="background:#5e6ad2">MM</span></span></li>
+                    <li data-estado="aguardando"><button type="button" class="dmd-status" aria-label="Concluir: montar biblioteca de componentes"><svg><use href="#i-check"/></svg></button><span class="dmd-tarefa"><b>Montar biblioteca de componentes reutilizáveis</b><small>OP-151 · próximo ciclo</small></span><span class="dmd-meta"><span class="dmd-rotulo"><i style="background:#8a8f98"></i>Estrutura</span><span class="dmd-prio" title="Prioridade média"><i class="on"></i><i class="on"></i><i></i></span><span class="dmd-avatar" style="background:#495057">FR</span></span></li>
+                    <li data-estado="aguardando"><button type="button" class="dmd-status" aria-label="Concluir: escrever o DESIGN.md da MRL"><svg><use href="#i-check"/></svg></button><span class="dmd-tarefa"><b>Escrever o DESIGN.md oficial da MRL</b><small>OP-152 · próximo ciclo</small></span><span class="dmd-meta"><span class="dmd-rotulo"><i style="background:#8a8f98"></i>Estrutura</span><span class="dmd-prio" title="Prioridade baixa"><i class="on"></i><i></i><i></i></span><span class="dmd-avatar" style="background:#5e6ad2">MM</span></span></li>
+                    <li data-estado="concluida"><button type="button" class="dmd-status" aria-label="Reabrir: folha de configuração publicada"><svg><use href="#i-check"/></svg></button><span class="dmd-tarefa"><b>Folha de configuração publicada em link próprio</b><small>OP-133 · entregue</small></span><span class="dmd-meta"><span class="dmd-rotulo"><i style="background:#6e7bf2"></i>Entrega</span><span class="dmd-prio" title="Prioridade alta"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="dmd-avatar" style="background:#5e6ad2">MM</span></span></li>
+                    <li data-estado="concluida"><button type="button" class="dmd-status" aria-label="Reabrir: referências de cores e ícones buscadas"><svg><use href="#i-check"/></svg></button><span class="dmd-tarefa"><b>Referências de cores, ícones e padrões buscadas</b><small>OP-129 · entregue</small></span><span class="dmd-meta"><span class="dmd-rotulo"><i style="background:#4cb782"></i>Pesquisa</span><span class="dmd-prio" title="Prioridade média"><i class="on"></i><i class="on"></i><i></i></span><span class="dmd-avatar" style="background:#0c8599">AC</span></span></li>
+                  </ul>
+                  <p class="dmd-vazio" id="dmd-vazio">Nenhuma tarefa com esse filtro. Limpa a busca ou troca o estado.</p>
+
+                  <div class="dmd-progresso">
+                    <div class="cab"><b>Progresso do ciclo</b><span class="pct" id="dmd-pct">2 de 8 · 25%</span></div>
+                    <div class="dmd-barra" role="progressbar" aria-label="Progresso do ciclo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" id="dmd-barra-wrap"><i id="dmd-barra" style="width:25%"></i></div>
+                    <p>Toque no círculo de uma tarefa para concluir ou reabrir — os números e a barra acompanham. É o componente “linha de tarefa” do DESIGN.md, com os três estados definidos no documento.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bloco">
+          <h2><span class="num">02</span>As 9 seções de cada DESIGN.md</h2>
+          <p class="desc">É o formato que o repositório usa em todas as análises — de ferramentas de desenvolvedor a fintechs. O documento da seção seguinte segue exatamente essa ordem; é isso que tira a cara de “vibe code”: a decisão visual é escrita antes, não inventada durante.</p>
+          <ol class="dmd-secoes">
+            <li><span class="n">seção 1</span><b>Tema visual e atmosfera</b> — clima, densidade e filosofia do design.</li>
+            <li><span class="n">seção 2</span><b>Paleta e papéis</b> — nome semântico + hexadecimal + função de cada cor.</li>
+            <li><span class="n">seção 3</span><b>Regras de tipografia</b> — famílias e a hierarquia completa de tamanhos.</li>
+            <li><span class="n">seção 4</span><b>Componentes</b> — botões, cards, campos e navegação, com estados.</li>
+            <li><span class="n">seção 5</span><b>Princípios de layout</b> — escala de espaçamento, grade e uso do vazio.</li>
+            <li><span class="n">seção 6</span><b>Profundidade e elevação</b> — sistema de sombras e hierarquia de superfícies.</li>
+            <li><span class="n">seção 7</span><b>Fazer e não fazer</b> — guardas de design e antipadrões proibidos.</li>
+            <li><span class="n">seção 8</span><b>Comportamento responsivo</b> — quebras, alvos de toque e como colapsa.</li>
+            <li><span class="n">seção 9</span><b>Guia de prompt do agente</b> — referência rápida de cores e pedidos prontos.</li>
+          </ol>
+        </section>
+
+        <section class="bloco">
+          <h2><span class="num">03</span>O DESIGN.md usado nesta tela</h2>
+          <p class="desc">O documento completo, pronto para copiar e colar como <code>DESIGN.md</code> na raiz de um projeto. Trocando os valores da seção de cores e tipografia pelos da folha MRL, ele vira o DESIGN.md oficial da equipe — mesmo método, sua identidade.</p>
+          <div class="codigo-caixa">
+            <div class="codigo-topo"><span>DESIGN.md</span><button type="button" class="copiar" data-copiar="codigo-dmd" data-msg="DESIGN.md copiado. Cola na raiz do projeto e pede pra construir seguindo ele."><svg><use href="#i-copiar"/></svg>Copiar</button></div>
+            <pre class="codigo md" id="codigo-dmd"><span class="h"># DESIGN.md — Sistema minimalista e preciso</span>
+
+<span class="h">## 1. Tema visual e atmosfera</span>
+Interface de trabalho densa e silenciosa. Fundo quase preto,
+superfícies separadas por linhas finas (hairlines), um único
+acento índigo. Hierarquia vem de tipografia e espaço, nunca de
+cor decorativa, gradiente ou sombra colorida. Sensação: ferramenta
+de precisão — rápida de ler, nada sobrando.
+
+<span class="h">## 2. Paleta e papéis</span>
+- Fundo da tela:        #0b0c0e
+- Painel / lateral:     #0e0f11 · #111214
+- Superfície elevada:   #16181b
+- Linha fina:           rgba(255,255,255,.08)
+- Linha forte (borda):  rgba(255,255,255,.14)
+- Texto principal:      #f7f8f8
+- Texto secundário:     #c9ccd1
+- Texto terciário:      #8a8f98  (rótulos, metadados)
+- Acento (ação/foco):   #6e7bf2 · botão primário #5e6ad2
+- Estados: verde #4cb782 · âmbar #f2c94c · vermelho #eb5757
+Regra: acento só em ação primária, item ativo, foco e progresso.
+Estados só em ponto/rótulo pequeno, nunca em fundo de card.
+
+<span class="h">## 3. Tipografia</span>
+- Família única: Archivo (ou Inter), system-ui de reserva.
+- Mono só para códigos, ids e números de apoio: IBM Plex Mono.
+- Título de tela: 32px/700, letter-spacing -0.032em.
+- Seção: 16px/600, -0.01em. Corpo: 14px/400-500, 1.55.
+- Rótulo/meta: 11.5–12.5px, cor terciária.
+- Números sempre tabulares (font-variant-numeric: tabular-nums).
+
+<span class="h">## 4. Componentes</span>
+- Botão primário: fundo #5e6ad2, texto branco, raio 8px,
+  altura 36px (44px em tela de toque), peso 600, sem sombra.
+- Botão secundário: transparente, borda linha-forte, hover
+  rgba(255,255,255,.06).
+- Menu lateral: item 13.5px/500, raio 7px; ativo com fundo
+  rgba(255,255,255,.07) e ícone no acento.
+- Linha de tarefa: círculo de estado 20px (vazio = aguardando,
+  ponto âmbar = em andamento, preenchido no acento com check =
+  concluída), título 14px, id em mono, rótulo em pílula de borda,
+  prioridade em 3 barrinhas, avatar 24px.
+- Campo/busca: fundo #111214, borda linha-fina, raio 8px;
+  foco com borda no acento + anel rgba(110,123,242,.25).
+- Indicadores: números grandes separados por hairlines verticais,
+  sem card individual e sem fundo colorido.
+- Ícones: traço 2px, grade 24×24, currentColor, 15–16px na
+  interface densa. Nunca emoji no lugar de ícone.
+
+<span class="h">## 5. Layout e espaçamento</span>
+- Escala de 4px: 4 · 8 · 12 · 16 · 24 · 32 · 48.
+- Lateral fixa de 232px no desktop; conteúdo com respiro
+  lateral de 32px e largura de leitura controlada.
+- Separação entre blocos por hairline, não por card flutuante.
+- Raio: 6px (linha) · 8px (controle) · 12px (painel) ·
+  999px (pílula). Nada de raio gigante em tudo.
+
+<span class="h">## 6. Profundidade e elevação</span>
+Quase plana. Profundidade vem da escada de superfícies
+(#0b0c0e → #111214 → #16181b) e das hairlines. Sombra só no
+contêiner externo da tela: 0 24px 60px rgba(0,0,0,.5).
+Sem brilho, sem glow, sem sombra colorida.
+
+<span class="h">## 7. Fazer e não fazer</span>
+Fazer: um acento só; texto terciário para metadado; alinhar
+tudo numa grade; estado sempre legível sem depender só de cor.
+Não fazer: gradiente decorativo; card com borda colorida à
+esquerda; três cards iguais com ícone em quadradinho; sombra
+colorida; cor nova inventada por tela; fonte display pesada
+como identidade; animação de entrada em tudo.
+
+<span class="h">## 8. Responsivo</span>
+- Abaixo de 860px a lateral vira faixa superior e o menu
+  quebra em linha (wrap), sem rolagem lateral nunca.
+- Indicadores: 4 colunas → 2 colunas abaixo de 640px.
+- Abaixo de 560px o rótulo da tarefa some; título, estado,
+  prioridade e avatar permanecem.
+- Alvo de toque mínimo de 44px nos controles principais;
+  campo com fonte de 14px+ e área generosa.
+
+<span class="h">## 9. Guia de prompt do agente</span>
+Referência rápida: fundo #0b0c0e · texto #f7f8f8 ·
+terciário #8a8f98 · acento #6e7bf2 · hairline
+rgba(255,255,255,.08) · raio 8px · escala de 4px.
+Pedido pronto: "Construa a tela seguindo o DESIGN.md da raiz.
+Use só as cores, tamanhos e componentes definidos nele; se
+algo não estiver no documento, pergunte antes de inventar."</pre>
+          </div>
+        </section>
+
+        <section class="bloco">
+          <h2><span class="num">04</span>Fazer e não fazer, lado a lado</h2>
+          <p class="desc">A seção 7 do documento é a que mais muda o resultado: ela proíbe por escrito os atalhos que dão cara de vibe code.</p>
+          <div class="faz-nao">
+            <div class="cartao faz">
+              <h3><svg style="color:#4cb782"><use href="#i-check"/></svg>Fazer</h3>
+              <ul>
+                <li>Um acento só, reservado para ação, foco e item ativo.</li>
+                <li>Hierarquia com tamanho, peso e espaço — não com cor.</li>
+                <li>Separar blocos com linha fina e respiro consistente.</li>
+                <li>Metadado em cinza terciário e mono para códigos.</li>
+                <li>Estado legível por forma e texto, não só pela cor.</li>
+              </ul>
+            </div>
+            <div class="cartao nao">
+              <h3><svg style="color:#eb5757"><use href="#i-x"/></svg>Não fazer</h3>
+              <ul>
+                <li>Gradiente decorativo ou brilho colorido atrás de tudo.</li>
+                <li>Card com borda colorida à esquerda ou card dentro de card.</li>
+                <li>Três cards iguais com ícone em quadradinho arredondado.</li>
+                <li>Cor, fonte ou margem inventada na hora, fora do documento.</li>
+                <li>Emoji como ícone e animação de entrada em cada elemento.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="dica" style="margin-top:14px">Fonte do método: <a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener" style="color:#8b96ff">github.com/VoltAgent/awesome-design-md</a> — coleção de arquivos DESIGN.md analisados de sistemas de design conhecidos (ferramentas de desenvolvedor, SaaS, fintechs). Esta tela usa o método e o padrão minimalista/preciso, sem copiar marca, logo ou texto de nenhuma delas.</p>
+        </section>
+      </main>
+
       <!-- ===================== REFERÊNCIAS ===================== -->
       <section class="refs">
         <h2>Referências buscadas no GitHub</h2>
-        <p class="desc">Repositórios de configuração — cores, ícones e padrões — usados como base das duas folhas. Nenhum modelo pronto foi copiado; o que veio deles é o sistema de valores.</p>
+        <p class="desc">Repositórios de configuração — cores, ícones, padrões e método — usados como base das três folhas. Nenhum modelo pronto foi copiado; o que veio deles é o sistema de valores e o método de trabalho.</p>
         <div class="refs-grade">
           <a class="ref-link" href="https://github.com/yeun/open-color" target="_blank" rel="noopener">
             <svg><use href="#i-paleta"/></svg>
@@ -689,10 +1081,15 @@
           <a class="ref-link" href="https://github.com/lukasoppermann/design-tokens" target="_blank" rel="noopener">
             <svg><use href="#i-ajustes"/></svg>
             <span><b>Design Tokens — configuração</b><span class="repo">lukasoppermann/design-tokens</span>
-            <p>Exporta cores, espaçamentos, fontes, raios e sombras do Figma como tokens nomeados. É a referência do formato das duas folhas: valor com nome e função.</p></span>
+            <p>Exporta cores, espaçamentos, fontes, raios e sombras do Figma como tokens nomeados. É a referência do formato das folhas: valor com nome e função.</p></span>
+          </a>
+          <a class="ref-link" href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener">
+            <svg><use href="#i-arquivo"/></svg>
+            <span><b>Awesome DESIGN.md — método</b><span class="repo">VoltAgent/awesome-design-md</span>
+            <p>Coleção de arquivos DESIGN.md: documento de texto com tema, cores, tipografia, componentes, layout, profundidade, regras, responsivo e prompt do agente. Base da terceira folha — o documento é escrito antes, a tela nasce dele.</p></span>
           </a>
         </div>
-        <p class="rodape">Folha MRL: identidade preto e amarelo <span class="mono">#ffc400</span> com detalhe de circuito. Modelo de referência: identidade clara azul/branco montada só com as referências acima, sem usar a marca MRL. Dados do painel de exemplo são fictícios, apenas para demonstrar o modelo.</p>
+        <p class="rodape">Folha MRL: identidade preto e amarelo <span class="mono">#ffc400</span> com detalhe de circuito. Modelo de referência: identidade clara azul/branco montada só com as referências acima, sem usar a marca MRL. Modelo DESIGN.md: tela minimalista e precisa gerada a partir do documento copiável da terceira folha, sem copiar marca de ninguém. Dados dos painéis de exemplo são fictícios, apenas para demonstrar os modelos.</p>
       </section>
     </div>
 
@@ -702,20 +1099,23 @@
       (function () {
         "use strict";
 
-        /* ---------- alternador das duas folhas ---------- */
-        var abaMrl = document.getElementById("aba-mrl");
-        var abaRef = document.getElementById("aba-ref");
-        var painelMrl = document.getElementById("painel-mrl");
-        var painelRef = document.getElementById("painel-ref");
-        function mostrar(qual) {
-          var mrl = qual === "mrl";
-          abaMrl.setAttribute("aria-selected", mrl ? "true" : "false");
-          abaRef.setAttribute("aria-selected", mrl ? "false" : "true");
-          painelMrl.hidden = !mrl;
-          painelRef.hidden = mrl;
-        }
-        abaMrl.addEventListener("click", function () { mostrar("mrl"); });
-        abaRef.addEventListener("click", function () { mostrar("ref"); });
+        /* ---------- alternador das três folhas ---------- */
+        var folhas = [
+          ["aba-mrl", "painel-mrl"],
+          ["aba-ref", "painel-ref"],
+          ["aba-dmd", "painel-dmd"]
+        ].map(function (par) {
+          return { aba: document.getElementById(par[0]), painel: document.getElementById(par[1]) };
+        });
+        folhas.forEach(function (folha) {
+          folha.aba.addEventListener("click", function () {
+            folhas.forEach(function (outra) {
+              var ativa = outra === folha;
+              outra.aba.setAttribute("aria-selected", ativa ? "true" : "false");
+              outra.painel.hidden = !ativa;
+            });
+          });
+        });
 
         /* ---------- aviso rápido ---------- */
         var toast = document.getElementById("toast");
@@ -748,7 +1148,7 @@
         document.querySelectorAll("[data-copiar]").forEach(function (botao) {
           botao.addEventListener("click", function () {
             var alvo = document.getElementById(botao.getAttribute("data-copiar"));
-            copiarTexto(alvo.innerText.trim(), "Código copiado. É só colar no CSS do projeto.");
+            copiarTexto(alvo.innerText.trim(), botao.getAttribute("data-msg") || "Código copiado. É só colar no CSS do projeto.");
           });
         });
 
@@ -836,6 +1236,66 @@
             ? "Exemplo: " + nome + " · " + servico + (hora ? " · " + hora : "") + " — num sistema real, aqui gravaria na planilha."
             : "Exemplo: preencha o nome do cliente para ver o retorno do formulário.";
         });
+
+        /* ---------- modelo DESIGN.md: menu, filtro, busca e estados ---------- */
+        document.querySelectorAll("#dmd-menu button, .dmd-lateral .dmd-menu button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            document.querySelectorAll(".dmd-lateral .dmd-menu button").forEach(function (x) { x.classList.remove("ativo"); });
+            b.classList.add("ativo");
+          });
+        });
+
+        var dmdItens = Array.prototype.slice.call(document.querySelectorAll("#dmd-lista li"));
+        var dmdBusca = document.getElementById("dmd-busca");
+        var dmdVazio = document.getElementById("dmd-vazio");
+        var dmdFiltro = "todas";
+
+        function dmdAtualizarNumeros() {
+          var total = dmdItens.length;
+          var andamento = dmdItens.filter(function (li) { return li.getAttribute("data-estado") === "andamento"; }).length;
+          var concluidas = dmdItens.filter(function (li) { return li.getAttribute("data-estado") === "concluida"; }).length;
+          var pct = total ? Math.round((concluidas / total) * 100) : 0;
+          document.getElementById("dmd-n-total").textContent = total;
+          document.getElementById("dmd-n-andamento").textContent = andamento;
+          document.getElementById("dmd-n-concluidas").textContent = concluidas;
+          document.getElementById("dmd-pct").textContent = concluidas + " de " + total + " · " + pct + "%";
+          document.getElementById("dmd-barra").style.width = pct + "%";
+          document.getElementById("dmd-barra-wrap").setAttribute("aria-valuenow", pct);
+        }
+        function dmdAplicarFiltro() {
+          var termo = dmdBusca.value.trim().toLowerCase();
+          var visiveis = 0;
+          dmdItens.forEach(function (li) {
+            var estadoOk = dmdFiltro === "todas" || li.getAttribute("data-estado") === dmdFiltro;
+            var termoOk = li.textContent.toLowerCase().indexOf(termo) !== -1;
+            var mostra = estadoOk && termoOk;
+            li.style.display = mostra ? "" : "none";
+            if (mostra) visiveis++;
+          });
+          dmdVazio.style.display = visiveis === 0 ? "block" : "none";
+        }
+        document.querySelectorAll("#dmd-filtros [data-filtro]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            document.querySelectorAll("#dmd-filtros [data-filtro]").forEach(function (x) { x.classList.remove("ativo"); });
+            b.classList.add("ativo");
+            dmdFiltro = b.getAttribute("data-filtro");
+            dmdAplicarFiltro();
+          });
+        });
+        dmdBusca.addEventListener("input", dmdAplicarFiltro);
+        dmdItens.forEach(function (li) {
+          li.querySelector(".dmd-status").addEventListener("click", function () {
+            var estado = li.getAttribute("data-estado");
+            li.setAttribute("data-estado", estado === "concluida" ? "aguardando" : "concluida");
+            dmdAtualizarNumeros();
+            dmdAplicarFiltro();
+          });
+        });
+        document.getElementById("dmd-cmdk").addEventListener("click", function () { dmdBusca.focus(); });
+        document.getElementById("dmd-nova").addEventListener("click", function () {
+          avisar("Exemplo: num sistema real, aqui abriria a criação de tarefa.");
+        });
+        dmdAtualizarNumeros();
       })();
     </script>
   </body>
