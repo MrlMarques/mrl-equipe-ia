@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Configuração Front-end MRL e Modelo de Referência</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: #0a0a0a;
+        color: #f5f5f5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+      }
+      button, a.btn, input, select { min-height: 44px; font: inherit; }
+      button { cursor: pointer; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 56px; }
+      @media (min-width: 720px) { .wrap { padding: 0 28px 72px; } }
+
+      /* ---------- topo ---------- */
+      header.topo { padding: 30px 0 18px; position: relative; }
+      header.topo::before {
+        content: ""; position: absolute; inset: 0 -16px auto; height: 190px; pointer-events: none; opacity: .5;
+        background:
+          radial-gradient(circle at 88% 18%, rgba(255,196,0,.20), transparent 42%),
+          repeating-linear-gradient(0deg, transparent 0 34px, rgba(255,196,0,.05) 34px 35px),
+          repeating-linear-gradient(90deg, transparent 0 34px, rgba(255,196,0,.05) 34px 35px);
+        -webkit-mask-image: linear-gradient(180deg, #000, transparent);
+        mask-image: linear-gradient(180deg, #000, transparent);
+      }
+      header.topo > * { position: relative; }
+      h1 { font-size: clamp(26px, 5.4vw, 40px); line-height: 1.12; margin: 0 0 10px; font-weight: 800; letter-spacing: -.01em; }
+      h1 .amarelo { color: #ffc400; }
+      .intro { color: #b8b8b8; font-size: 16px; line-height: 1.55; margin: 0; max-width: 680px; }
+
+      /* ---------- alternador ---------- */
+      .abas {
+        position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+        background: rgba(16,16,16,.92); backdrop-filter: blur(8px);
+        border: 1px solid #2a2a2a; border-radius: 14px; padding: 6px; margin: 20px 0 26px;
+      }
+      .abas button {
+        border: 0; border-radius: 10px; background: transparent; color: #cfcfcf;
+        font-weight: 700; font-size: 15px; padding: 10px 8px; line-height: 1.25;
+      }
+      .abas button small { display: block; font-weight: 500; font-size: 12px; color: #8f8f8f; margin-top: 2px; }
+      .abas button[aria-selected="true"] { background: #ffc400; color: #141414; }
+      .abas button[aria-selected="true"] small { color: #4d3d00; }
+      .abas button:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #ffc400; outline-offset: 2px; }
+
+      .painel[hidden] { display: none; }
+      section.bloco { margin: 0 0 38px; }
+      h2 { font-size: 22px; margin: 0 0 6px; font-weight: 800; }
+      h2 .num { color: #ffc400; font-family: "IBM Plex Mono", monospace; font-size: 15px; margin-right: 8px; }
+      .desc { color: #a8a8a8; line-height: 1.55; margin: 0 0 16px; font-size: 15px; max-width: 720px; }
+      code, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .92em; }
+
+      /* ---------- cores ---------- */
+      .cores { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 158px), 1fr)); gap: 10px; }
+      .cor {
+        text-align: left; border: 1px solid #2c2c2c; border-radius: 12px; overflow: hidden;
+        background: #141414; color: #f5f5f5; padding: 0; min-height: 0;
+      }
+      .cor .amostra { height: 56px; display: block; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .cor .info { display: block; padding: 10px 12px 12px; }
+      .cor .nome { display: block; font-weight: 700; font-size: 14px; }
+      .cor .var { display: block; color: #ffc400; font-family: "IBM Plex Mono", monospace; font-size: 11.5px; margin-top: 3px; word-break: break-all; }
+      .cor .hex { display: block; color: #9a9a9a; font-family: "IBM Plex Mono", monospace; font-size: 12px; margin-top: 2px; text-transform: uppercase; }
+      .cor:active { transform: scale(.985); }
+      .dica { color: #8f8f8f; font-size: 13px; margin: 10px 0 0; }
+
+      /* ---------- tipografia / medidas ---------- */
+      .cartao { background: #141414; border: 1px solid #2a2a2a; border-radius: 14px; padding: 18px; }
+      .tipo-linha { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 10px 0; border-bottom: 1px dashed #2c2c2c; }
+      .tipo-linha:last-child { border-bottom: 0; }
+      .tipo-linha .rotulo { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #ffc400; min-width: 128px; }
+      .grade2 { display: grid; gap: 14px; }
+      @media (min-width: 760px) { .grade2 { grid-template-columns: 1fr 1fr; } }
+      .esp-linha { display: flex; align-items: center; gap: 12px; padding: 5px 0; }
+      .esp-linha .barra { background: #ffc400; height: 14px; border-radius: 3px; flex: none; }
+      .esp-linha .rotulo { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: #cfcfcf; }
+      .raios { display: flex; flex-wrap: wrap; gap: 12px; }
+      .raio { text-align: center; }
+      .raio .caixa { width: 64px; height: 64px; background: #1e1e1e; border: 2px solid #ffc400; margin-bottom: 6px; }
+      .raio span { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: #cfcfcf; }
+      .sombra { background: #1c1c1c; border-radius: 12px; padding: 16px; margin-bottom: 14px; font-size: 14px; }
+      .sombra .rotulo { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #ffc400; display: block; margin-bottom: 4px; }
+
+      /* ---------- ícones ---------- */
+      .icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr)); gap: 10px; }
+      .icone {
+        background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px 6px 12px;
+        text-align: center; color: #f5f5f5;
+      }
+      .icone svg { width: 26px; height: 26px; color: #ffc400; }
+      .icone span { display: block; font-size: 12.5px; color: #cfcfcf; margin-top: 8px; }
+
+      /* ---------- componentes MRL ---------- */
+      .linha-botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 0 20px;
+        font-weight: 700; font-size: 15px; border: 1px solid transparent; text-decoration: none;
+      }
+      .btn svg { width: 18px; height: 18px; }
+      .btn-primario { background: #ffc400; color: #141414; }
+      .btn-primario:hover { background: #ffd23f; }
+      .btn-secundario { background: #1e1e1e; color: #f5f5f5; border-color: #3a3a3a; }
+      .btn-fantasma { background: transparent; color: #ffc400; border-color: #ffc400; }
+      .btn-perigo { background: transparent; color: #ff6b6b; border-color: #5c2b2b; }
+      .campo { margin-bottom: 14px; }
+      .campo label { display: block; font-size: 13.5px; font-weight: 600; color: #cfcfcf; margin-bottom: 6px; }
+      .campo input {
+        width: 100%; background: #0f0f0f; border: 1px solid #333; border-radius: 10px;
+        color: #f5f5f5; padding: 0 14px; font-size: 16px;
+      }
+      .campo input::placeholder { color: #6f6f6f; }
+      .campo input:focus { border-color: #ffc400; outline: none; box-shadow: 0 0 0 3px rgba(255,196,0,.25); }
+      .selos { display: flex; flex-wrap: wrap; gap: 8px; }
+      .selo { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 5px 12px; }
+      .selo-ok { background: rgba(47,191,113,.16); color: #4ade80; }
+      .selo-aviso { background: rgba(255,149,0,.16); color: #ffb340; }
+      .selo-erro { background: rgba(255,77,77,.16); color: #ff8585; }
+      .selo-info { background: rgba(58,160,255,.16); color: #6cb8ff; }
+      .alerta {
+        display: flex; gap: 12px; background: rgba(255,196,0,.08); border: 1px solid rgba(255,196,0,.4);
+        border-radius: 12px; padding: 14px 16px; font-size: 14.5px; line-height: 1.5; color: #f0e6c8;
+      }
+      .alerta svg { width: 20px; height: 20px; flex: none; color: #ffc400; margin-top: 1px; }
+
+      /* ---------- código ---------- */
+      .codigo-caixa { background: #0d0d0d; border: 1px solid #2c2c2c; border-radius: 14px; overflow: hidden; }
+      .codigo-topo {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 10px 14px; border-bottom: 1px solid #262626; background: #161616;
+      }
+      .codigo-topo span { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: #cfcfcf; }
+      .copiar {
+        background: #ffc400; color: #141414; border: 0; border-radius: 8px; font-weight: 700;
+        font-size: 13.5px; padding: 0 16px; min-height: 38px; display: inline-flex; align-items: center; gap: 7px;
+      }
+      .copiar svg { width: 15px; height: 15px; }
+      pre.codigo {
+        margin: 0; padding: 16px; font-family: "IBM Plex Mono", monospace; font-size: 12.8px; line-height: 1.65;
+        color: #e8e8e8; white-space: pre-wrap; word-break: break-word;
+      }
+      pre.codigo .c { color: #7d7d7d; }
+      pre.codigo .v { color: #ffc400; }
+
+      .regras { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+      @media (min-width: 760px) { .regras { grid-template-columns: 1fr 1fr; } }
+      .regras li { background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 14px 16px; font-size: 14.5px; line-height: 1.55; color: #d8d8d8; }
+      .regras strong { color: #ffc400; }
+
+      /* ================= MODELO DE REFERÊNCIA (outra identidade) =================
+         Paleta estilo Open Color (escalas azul/cinza 0–9), ícones de traço
+         estilo Lucide/Tabler, tokens de espaçamento/fonte estilo Design Tokens. */
+      .ref {
+        --oc-blue-0:#e7f5ff; --oc-blue-1:#d0ebff; --oc-blue-2:#a5d8ff; --oc-blue-3:#74c0fc;
+        --oc-blue-4:#4dabf7; --oc-blue-5:#339af0; --oc-blue-6:#228be6; --oc-blue-7:#1c7ed6;
+        --oc-blue-8:#1971c2; --oc-blue-9:#1864ab;
+        --oc-gray-0:#f8f9fa; --oc-gray-1:#f1f3f5; --oc-gray-2:#e9ecef; --oc-gray-3:#dee2e6;
+        --oc-gray-4:#ced4da; --oc-gray-5:#adb5bd; --oc-gray-6:#868e96; --oc-gray-7:#495057;
+        --oc-gray-8:#343a40; --oc-gray-9:#212529;
+        --oc-green-7:#2f9e44; --oc-red-7:#e03131; --oc-orange-7:#e8590c; --oc-teal-7:#0c8599;
+        --ref-fonte:"Public Sans", system-ui, sans-serif;
+        --ref-raio:10px; --ref-raio-lg:14px;
+        --ref-sombra:0 1px 3px rgba(33,37,41,.08), 0 4px 14px rgba(33,37,41,.06);
+        font-family: var(--ref-fonte);
+        background: var(--oc-gray-0); color: var(--oc-gray-9);
+        border-radius: 18px; overflow: hidden; border: 1px solid var(--oc-gray-3);
+      }
+      .ref-app { display: grid; grid-template-columns: 1fr; }
+      @media (min-width: 820px) { .ref-app { grid-template-columns: 216px 1fr; } }
+      .ref-lateral { background: #fff; border-bottom: 1px solid var(--oc-gray-2); padding: 16px; }
+      @media (min-width: 820px) { .ref-lateral { border-bottom: 0; border-right: 1px solid var(--oc-gray-2); padding: 22px 14px; } }
+      .ref-marca { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16.5px; margin-bottom: 16px; padding: 0 6px; }
+      .ref-marca .ponto {
+        width: 32px; height: 32px; border-radius: 9px; flex: none; display: grid; place-items: center;
+        background: var(--oc-blue-6); color: #fff;
+      }
+      .ref-marca .ponto svg { width: 18px; height: 18px; }
+      .ref-marca small { display: block; font-weight: 500; font-size: 12px; color: var(--oc-gray-6); }
+      .ref-menu { display: flex; flex-wrap: wrap; gap: 6px; }
+      @media (min-width: 820px) { .ref-menu { flex-direction: column; flex-wrap: nowrap; } }
+      .ref-menu button {
+        display: inline-flex; align-items: center; gap: 9px; border: 0; background: transparent;
+        color: var(--oc-gray-7); font-size: 14.5px; font-weight: 500; border-radius: var(--ref-raio);
+        padding: 0 12px; text-align: left;
+      }
+      .ref-menu button svg { width: 19px; height: 19px; flex: none; }
+      .ref-menu button:hover { background: var(--oc-gray-1); }
+      .ref-menu button.ativo { background: var(--oc-blue-0); color: var(--oc-blue-8); font-weight: 600; }
+      .ref-conteudo { padding: 20px 16px 24px; min-width: 0; }
+      @media (min-width: 820px) { .ref-conteudo { padding: 26px 28px 30px; } }
+      .ref-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+      .ref-topo h3 { margin: 0; font-size: 21px; font-weight: 700; }
+      .ref-topo p { margin: 2px 0 0; color: var(--oc-gray-6); font-size: 13.5px; }
+      .ref-busca { position: relative; margin-left: auto; flex: 1 1 200px; max-width: 320px; }
+      .ref-busca svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--oc-gray-5); pointer-events: none; }
+      .ref-busca input {
+        width: 100%; border: 1px solid var(--oc-gray-3); background: #fff; border-radius: var(--ref-raio);
+        padding: 0 14px 0 38px; font-size: 15px; color: var(--oc-gray-9); font-family: var(--ref-fonte);
+      }
+      .ref-busca input::placeholder { color: var(--oc-gray-5); }
+      .ref-busca input:focus { border-color: var(--oc-blue-5); outline: none; box-shadow: 0 0 0 3px var(--oc-blue-1); }
+      .ref-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; margin-bottom: 14px; }
+      .ref-kpi { background: #fff; border: 1px solid var(--oc-gray-2); border-radius: var(--ref-raio-lg); padding: 16px; box-shadow: var(--ref-sombra); }
+      .ref-kpi .cab { display: flex; align-items: center; gap: 9px; color: var(--oc-gray-6); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+      .ref-kpi .cab .ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+      .ref-kpi .cab .ic svg { width: 18px; height: 18px; }
+      .ic-azul { background: var(--oc-blue-0); color: var(--oc-blue-7); }
+      .ic-verde { background: #ebfbee; color: var(--oc-green-7); }
+      .ic-laranja { background: #fff4e6; color: var(--oc-orange-7); }
+      .ic-teal { background: #e3fafc; color: var(--oc-teal-7); }
+      .ref-kpi .valor { font-size: 25px; font-weight: 700; line-height: 1.1; }
+      .ref-kpi .delta { font-size: 12.5px; margin-top: 5px; color: var(--oc-gray-6); }
+      .ref-kpi .delta b { color: var(--oc-green-7); }
+      .ref-grade { display: grid; gap: 14px; }
+      @media (min-width: 980px) { .ref-grade { grid-template-columns: 1.5fr 1fr; } }
+      .ref-cartao { background: #fff; border: 1px solid var(--oc-gray-2); border-radius: var(--ref-raio-lg); padding: 18px; box-shadow: var(--ref-sombra); min-width: 0; }
+      .ref-cartao h4 { margin: 0 0 4px; font-size: 15.5px; font-weight: 700; }
+      .ref-cartao .sub { margin: 0 0 14px; font-size: 13px; color: var(--oc-gray-6); }
+      .ref-barras { display: flex; align-items: flex-end; gap: 8px; height: 128px; padding-top: 8px; }
+      .ref-barra { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; height: 100%; justify-content: flex-end; min-width: 0; }
+      .ref-barra i { display: block; width: 100%; max-width: 34px; border-radius: 6px 6px 2px 2px; background: var(--oc-blue-2); }
+      .ref-barra.destaque i { background: var(--oc-blue-6); }
+      .ref-barra span { font-size: 11px; color: var(--oc-gray-6); font-weight: 600; }
+      .ref-lista { list-style: none; margin: 0; padding: 0; }
+      .ref-lista li {
+        display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--oc-gray-1);
+        font-size: 14.5px; min-width: 0;
+      }
+      .ref-lista li:last-child { border-bottom: 0; }
+      .ref-lista .avatar {
+        width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center;
+        background: var(--oc-blue-0); color: var(--oc-blue-8); font-weight: 700; font-size: 13px;
+      }
+      .ref-lista .quem { min-width: 0; flex: 1; }
+      .ref-lista .quem b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ref-lista .quem small { color: var(--oc-gray-6); font-size: 12.5px; }
+      .ref-status { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 10px; flex: none; }
+      .st-ok { background: #ebfbee; color: var(--oc-green-7); }
+      .st-espera { background: #fff4e6; color: var(--oc-orange-7); }
+      .st-azul { background: var(--oc-blue-0); color: var(--oc-blue-8); }
+      .ref-vazio { color: var(--oc-gray-6); font-size: 14px; padding: 14px 2px; display: none; }
+      .ref-form label { display: block; font-size: 13px; font-weight: 600; color: var(--oc-gray-7); margin: 0 0 6px; }
+      .ref-form input, .ref-form select {
+        width: 100%; border: 1px solid var(--oc-gray-3); background: #fff; border-radius: var(--ref-raio);
+        padding: 0 13px; font-size: 15px; color: var(--oc-gray-9); font-family: var(--ref-fonte); margin-bottom: 13px;
+      }
+      .ref-form input:focus, .ref-form select:focus { border-color: var(--oc-blue-5); outline: none; box-shadow: 0 0 0 3px var(--oc-blue-1); }
+      .ref-botoes { display: flex; flex-wrap: wrap; gap: 9px; }
+      .ref-btn {
+        display: inline-flex; align-items: center; gap: 8px; border-radius: var(--ref-raio); padding: 0 18px;
+        font-weight: 600; font-size: 14.5px; border: 1px solid transparent; font-family: var(--ref-fonte);
+      }
+      .ref-btn svg { width: 17px; height: 17px; }
+      .ref-btn-primario { background: var(--oc-blue-6); color: #fff; }
+      .ref-btn-primario:hover { background: var(--oc-blue-7); }
+      .ref-btn-secundario { background: #fff; color: var(--oc-gray-8); border-color: var(--oc-gray-3); }
+      .ref-btn-secundario:hover { background: var(--oc-gray-0); }
+
+      .ref-tokens { margin-top: 22px; }
+      .escala { display: grid; grid-template-columns: repeat(10, 1fr); border-radius: 10px; overflow: hidden; border: 1px solid #2c2c2c; margin-bottom: 8px; }
+      .escala i { height: 38px; display: block; }
+      .escala-rotulos { display: flex; justify-content: space-between; font-family: "IBM Plex Mono", monospace; font-size: 11px; color: #9a9a9a; margin-bottom: 16px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .chip {
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px; background: #161616; border: 1px solid #2c2c2c;
+        color: #d8d8d8; border-radius: 999px; padding: 7px 13px;
+      }
+      .chip b { color: #74c0fc; font-weight: 500; }
+
+      /* ---------- referências ---------- */
+      .refs { border-top: 1px solid #262626; margin-top: 8px; padding-top: 30px; }
+      .refs-grade { display: grid; gap: 10px; }
+      @media (min-width: 760px) { .refs-grade { grid-template-columns: 1fr 1fr; } }
+      .ref-link {
+        display: flex; gap: 13px; align-items: flex-start; background: #141414; border: 1px solid #2a2a2a;
+        border-radius: 13px; padding: 15px 16px; text-decoration: none; color: #f5f5f5; min-height: 44px;
+      }
+      .ref-link:hover { border-color: #ffc400; }
+      .ref-link svg { width: 21px; height: 21px; color: #ffc400; flex: none; margin-top: 2px; }
+      .ref-link b { display: block; font-size: 15px; }
+      .ref-link .repo { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #ffc400; display: block; margin: 2px 0 5px; word-break: break-all; }
+      .ref-link p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #a8a8a8; }
+      .rodape { color: #7d7d7d; font-size: 13px; line-height: 1.6; margin-top: 26px; }
+      .toast {
+        position: fixed; left: 50%; transform: translate(-50%, 16px); z-index: 50;
+        bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: #ffc400; color: #141414; font-weight: 700; font-size: 14px;
+        border-radius: 999px; padding: 11px 20px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+        box-shadow: 0 10px 30px rgba(0,0,0,.5); max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.mostrar { opacity: 1; transform: translate(-50%, 0); }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <!-- Ícones de traço (grade 24×24, traço 2) no estilo Lucide / Tabler Icons -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-inicio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+        <symbol id="i-calendario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+        <symbol id="i-usuarios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M17.8 15.3c2 .6 3.3 2.2 3.8 4.7"/></symbol>
+        <symbol id="i-caixa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+        <symbol id="i-grafico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M7 21v-8M12 21V5M17 21v-11"/></symbol>
+        <symbol id="i-ajustes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></symbol>
+        <symbol id="i-busca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="i-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 3h16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+        <symbol id="i-mais" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+        <symbol id="i-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+        <symbol id="i-cartao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 10h19"/></symbol>
+        <symbol id="i-relogio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+        <symbol id="i-arquivo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h7.5L19 8v13.5H6z"/><path d="M13.5 2.5V8H19"/></symbol>
+        <symbol id="i-mensagem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></symbol>
+        <symbol id="i-cadeado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+        <symbol id="i-copiar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+        <symbol id="i-paleta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-.6-1.6-.6-2.6c0-1.2 1-2 2.4-2H18a3.5 3.5 0 0 0 3.5-3.5C21.3 6.4 17.1 3 12 3z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor"/></symbol>
+        <symbol id="i-externo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4 11 13"/><path d="M19 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5H11"/></symbol>
+        <symbol id="i-camada" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+      </defs>
+    </svg>
+
+    <div class="wrap">
+      <header class="topo">
+        <h1>Configuração front-end <span class="amarelo">MRL</span> e modelo de referência</h1>
+        <p class="intro">Duas folhas alternáveis: o padrão oficial da MRL Marques (preto e amarelo) para a equipe usar em todo projeto novo, e um modelo completo com outra identidade visual, montado a partir das referências buscadas no GitHub — cores, ícones e configurações padrão.</p>
+      </header>
+
+      <div class="abas" role="tablist" aria-label="Escolher folha">
+        <button type="button" role="tab" id="aba-mrl" aria-selected="true" aria-controls="painel-mrl">1 · Folha MRL<small>identidade preto e amarelo</small></button>
+        <button type="button" role="tab" id="aba-ref" aria-selected="false" aria-controls="painel-ref">2 · Modelo de referência<small>outra identidade, azul e branco</small></button>
+      </div>
+
+      <!-- ===================== 1 · FOLHA MRL ===================== -->
+      <main class="painel" id="painel-mrl" role="tabpanel" aria-labelledby="aba-mrl">
+        <section class="bloco">
+          <h2><span class="num">01</span>Cores</h2>
+          <p class="desc">Variáveis fixas da marca. O amarelo <code>#ffc400</code> é a cor de ação: botão principal, item ativo, foco e destaque. Fundo sempre preto; texto sobre amarelo sempre preto. Toque numa cor para copiar o hexadecimal.</p>
+          <div class="cores" id="cores-mrl"></div>
+          <p class="dica">Escala montada no mesmo espírito do Open Color: cada cor tem papel definido (fundo, superfície, borda, texto, estado), nunca é escolhida “no olho” tela a tela.</p>
+        </section>
+
+        <section class="bloco">
+          <h2><span class="num">02</span>Tipografia</h2>
+          <p class="desc">Uma família só para interface, com pesos para hierarquia, e uma mono para códigos, valores e tokens. Tamanhos em px, altura de linha 1,5 no texto corrido.</p>
+          <div class="cartao">
+            <div class="tipo-linha"><span class="rotulo">--fonte-titulo · 32/800</span><span style="font-size:32px;font-weight:800;line-height:1.15">Sistemas sob medida</span></div>
+            <div class="tipo-linha"><span class="rotulo">--fonte-secao · 22/700</span><span style="font-size:22px;font-weight:700">Agendamentos de hoje</span></div>
+            <div class="tipo-linha"><span class="rotulo">--fonte-sub · 17/600</span><span style="font-size:17px;font-weight:600">Cliente, serviço e horário</span></div>
+            <div class="tipo-linha"><span class="rotulo">--fonte-corpo · 16/400</span><span style="font-size:16px">Texto principal das telas, legível no celular sem zoom.</span></div>
+            <div class="tipo-linha"><span class="rotulo">--fonte-pequena · 14/400</span><span style="font-size:14px;color:#cfcfcf">Apoio, descrições e itens de lista.</span></div>
+            <div class="tipo-linha"><span class="rotulo">--fonte-legenda · 12/500</span><span style="font-size:12px;color:#9a9a9a">Rótulos, datas e observações.</span></div>
+            <div class="tipo-linha"><span class="rotulo">--fonte-mono · 13</span><span class="mono" style="font-size:13px;color:#ffc400">--mrl-amarelo: #ffc400;</span></div>
+          </div>
+        </section>
+
+        <section class="bloco">
+          <h2><span class="num">03</span>Espaçamentos, raios e sombras</h2>
+          <p class="desc">Tokens de medida no padrão Design Tokens: tudo múltiplo de 4, nomeado pela função. Nada de margem inventada por tela.</p>
+          <div class="grade2">
+            <div class="cartao">
+              <div class="esp-linha"><span class="barra" style="width:4px"></span><span class="rotulo">--esp-1 · 4px</span></div>
+              <div class="esp-linha"><span class="barra" style="width:8px"></span><span class="rotulo">--esp-2 · 8px</span></div>
+              <div class="esp-linha"><span class="barra" style="width:12px"></span><span class="rotulo">--esp-3 · 12px</span></div>
+              <div class="esp-linha"><span class="barra" style="width:16px"></span><span class="rotulo">--esp-4 · 16px</span></div>
+              <div class="esp-linha"><span class="barra" style="width:24px"></span><span class="rotulo">--esp-6 · 24px</span></div>
+              <div class="esp-linha"><span class="barra" style="width:32px"></span><span class="rotulo">--esp-8 · 32px</span></div>
+              <div class="esp-linha"><span class="barra" style="width:48px"></span><span class="rotulo">--esp-12 · 48px</span></div>
+            </div>
+            <div class="cartao">
+              <div class="raios">
+                <div class="raio"><div class="caixa" style="border-radius:6px"></div><span>--raio-p · 6</span></div>
+                <div class="raio"><div class="caixa" style="border-radius:10px"></div><span>--raio-m · 10</span></div>
+                <div class="raio"><div class="caixa" style="border-radius:14px"></div><span>--raio-g · 14</span></div>
+                <div class="raio"><div class="caixa" style="border-radius:999px"></div><span>--raio-total</span></div>
+              </div>
+              <div style="height:16px"></div>
+              <div class="sombra" style="box-shadow:0 2px 8px rgba(0,0,0,.55)"><span class="rotulo">--sombra-cartao</span>Cards sobre o fundo preto</div>
+              <div class="sombra" style="box-shadow:0 0 0 1px rgba(255,196,0,.35),0 10px 34px rgba(255,196,0,.14);margin-bottom:0"><span class="rotulo">--sombra-destaque</span>Elemento principal / foco da tela</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bloco">
+          <h2><span class="num">04</span>Ícones recomendados</h2>
+          <p class="desc">Um conjunto só por projeto, traço de 2px em grade 24×24, herdando a cor do texto (<code>currentColor</code>). Padrão Lucide para os sistemas MRL; Tabler Icons quando faltar algum desenho; Heroicons como alternativa. Tamanho padrão 20–24px, nunca emoji no lugar de ícone.</p>
+          <div class="icones" id="icones-mrl"></div>
+        </section>
+
+        <section class="bloco">
+          <h2><span class="num">05</span>Componentes no padrão</h2>
+          <p class="desc">Botões, campo, selos de estado, alerta e card já montados com os tokens acima. Altura mínima de toque: 44px.</p>
+          <div class="cartao">
+            <div class="linha-botoes">
+              <button type="button" class="btn btn-primario"><svg><use href="#i-mais"/></svg>Novo agendamento</button>
+              <button type="button" class="btn btn-secundario">Ver agenda</button>
+              <button type="button" class="btn btn-fantasma">Exportar</button>
+              <button type="button" class="btn btn-perigo">Excluir</button>
+            </div>
+            <div class="campo">
+              <label for="campo-exemplo">Nome do cliente</label>
+              <input id="campo-exemplo" type="text" placeholder="Ex.: Maria Silva" autocomplete="off" />
+            </div>
+            <div class="selos" style="margin-bottom:16px">
+              <span class="selo selo-ok">Confirmado</span>
+              <span class="selo selo-aviso">Aguardando</span>
+              <span class="selo selo-erro">Cancelado</span>
+              <span class="selo selo-info">Novo</span>
+            </div>
+            <div class="alerta">
+              <svg><use href="#i-sino"/></svg>
+              <span><strong>Aviso no padrão MRL:</strong> fundo amarelo translúcido, borda amarela e texto claro. Usar para o que precisa de atenção sem ser erro.</span>
+            </div>
+          </div>
+          <div style="height:14px"></div>
+          <div class="cartao" style="box-shadow:0 0 0 1px rgba(255,196,0,.35),0 10px 34px rgba(255,196,0,.12)">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+              <div>
+                <div style="font-weight:700;font-size:17px">Card de destaque</div>
+                <div style="color:#a8a8a8;font-size:14px;margin-top:3px">Superfície <code>--mrl-superficie</code>, raio 14, sombra de destaque.</div>
+              </div>
+              <button type="button" class="btn btn-primario">Abrir<svg><use href="#i-seta"/></svg></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="bloco">
+          <h2><span class="num">06</span>Regras rápidas</h2>
+          <ul class="regras">
+            <li><strong>Amarelo é ação.</strong> Um botão amarelo por tela; o resto é secundário ou fantasma.</li>
+            <li><strong>Preto sobre amarelo, branco sobre preto.</strong> Nunca texto amarelo pequeno sobre branco.</li>
+            <li><strong>Detalhe de circuito</strong> só como fundo sutil ou divisor — nunca atrás de texto corrido.</li>
+            <li><strong>Tokens antes de telas:</strong> cor, fonte, espaço e raio vêm das variáveis, não de valores soltos.</li>
+            <li><strong>Celular primeiro:</strong> sem rolagem lateral, toque mínimo de 44px, fonte de campo em 16px.</li>
+            <li><strong>Estados sempre visíveis:</strong> sucesso, aviso, erro e informação com as cores de estado da folha.</li>
+          </ul>
+        </section>
+
+        <section class="bloco">
+          <h2><span class="num">07</span>Código para colar no projeto</h2>
+          <p class="desc">Bloco <code>:root</code> completo da configuração MRL. Copie e cole no início do CSS de qualquer sistema novo.</p>
+          <div class="codigo-caixa">
+            <div class="codigo-topo"><span>mrl-tokens.css</span><button type="button" class="copiar" data-copiar="codigo-mrl"><svg><use href="#i-copiar"/></svg>Copiar</button></div>
+            <pre class="codigo" id="codigo-mrl">:root {
+  <span class="c">/* cores — identidade MRL Marques */</span>
+  <span class="v">--mrl-preto</span>: #0a0a0a;          <span class="c">/* fundo */</span>
+  <span class="v">--mrl-superficie</span>: #141414;     <span class="c">/* cards */</span>
+  <span class="v">--mrl-superficie-2</span>: #1e1e1e;   <span class="c">/* botões secundários */</span>
+  <span class="v">--mrl-borda</span>: #2a2a2a;
+  <span class="v">--mrl-amarelo</span>: #ffc400;        <span class="c">/* ação / destaque */</span>
+  <span class="v">--mrl-amarelo-hover</span>: #ffd23f;
+  <span class="v">--mrl-amarelo-escuro</span>: #c99700;
+  <span class="v">--mrl-texto</span>: #f5f5f5;
+  <span class="v">--mrl-texto-suave</span>: #a8a8a8;
+  <span class="v">--mrl-sucesso</span>: #2fbf71;
+  <span class="v">--mrl-aviso</span>: #ff9500;
+  <span class="v">--mrl-erro</span>: #ff4d4d;
+  <span class="v">--mrl-info</span>: #3aa0ff;
+
+  <span class="c">/* tipografia */</span>
+  <span class="v">--fonte</span>: "Archivo", system-ui, sans-serif;
+  <span class="v">--fonte-mono</span>: "IBM Plex Mono", monospace;
+  <span class="v">--fonte-titulo</span>: 800 32px/1.15 var(--fonte);
+  <span class="v">--fonte-secao</span>: 700 22px/1.25 var(--fonte);
+  <span class="v">--fonte-sub</span>: 600 17px/1.35 var(--fonte);
+  <span class="v">--fonte-corpo</span>: 400 16px/1.5 var(--fonte);
+  <span class="v">--fonte-pequena</span>: 400 14px/1.5 var(--fonte);
+  <span class="v">--fonte-legenda</span>: 500 12px/1.4 var(--fonte);
+
+  <span class="c">/* espaçamentos (múltiplos de 4) */</span>
+  <span class="v">--esp-1</span>: 4px;  <span class="v">--esp-2</span>: 8px;   <span class="v">--esp-3</span>: 12px;
+  <span class="v">--esp-4</span>: 16px; <span class="v">--esp-6</span>: 24px;  <span class="v">--esp-8</span>: 32px;
+  <span class="v">--esp-12</span>: 48px;
+
+  <span class="c">/* raios e sombras */</span>
+  <span class="v">--raio-p</span>: 6px; <span class="v">--raio-m</span>: 10px; <span class="v">--raio-g</span>: 14px;
+  <span class="v">--raio-total</span>: 999px;
+  <span class="v">--sombra-cartao</span>: 0 2px 8px rgba(0,0,0,.55);
+  <span class="v">--sombra-destaque</span>: 0 0 0 1px rgba(255,196,0,.35),
+                     0 10px 34px rgba(255,196,0,.14);
+
+  <span class="c">/* ícones: traço 2px, grade 24×24, currentColor
+     conjunto padrão: Lucide (alternativas: Tabler, Heroicons) */</span>
+}</pre>
+          </div>
+        </section>
+      </main>
+
+      <!-- ===================== 2 · MODELO DE REFERÊNCIA ===================== -->
+      <main class="painel" id="painel-ref" role="tabpanel" aria-labelledby="aba-ref" hidden>
+        <section class="bloco">
+          <h2><span class="num">01</span>Um sistema sem a identidade MRL</h2>
+          <p class="desc">Mesma estrutura de sistema (menu, indicadores, gráfico, lista, formulário), outra cara: painel claro azul e branco. As cores vêm de escalas prontas estilo <strong>Open Color</strong> (azul e cinza de 0 a 9), os ícones são de traço estilo <strong>Lucide/Tabler</strong> e as medidas seguem tokens estilo <strong>Design Tokens</strong>. Os dados são de exemplo, só para mostrar o modelo. A busca filtra a lista de verdade — testa aí.</p>
+
+          <div class="ref">
+            <div class="ref-app">
+              <aside class="ref-lateral">
+                <div class="ref-marca">
+                  <span class="ponto"><svg><use href="#i-camada"/></svg></span>
+                  <span>Painel de exemplo<small>modelo de referência</small></span>
+                </div>
+                <nav class="ref-menu" id="ref-menu" aria-label="Menu do modelo">
+                  <button type="button" class="ativo"><svg><use href="#i-inicio"/></svg>Visão geral</button>
+                  <button type="button"><svg><use href="#i-calendario"/></svg>Agenda</button>
+                  <button type="button"><svg><use href="#i-usuarios"/></svg>Clientes</button>
+                  <button type="button"><svg><use href="#i-caixa"/></svg>Estoque</button>
+                  <button type="button"><svg><use href="#i-grafico"/></svg>Relatórios</button>
+                  <button type="button"><svg><use href="#i-ajustes"/></svg>Ajustes</button>
+                </nav>
+              </aside>
+
+              <div class="ref-conteudo">
+                <div class="ref-topo">
+                  <div>
+                    <h3>Visão geral</h3>
+                    <p>Resumo do dia no modelo claro</p>
+                  </div>
+                  <div class="ref-busca">
+                    <svg><use href="#i-busca"/></svg>
+                    <input id="ref-busca" type="search" placeholder="Buscar na lista…" aria-label="Buscar na lista de atendimentos" />
+                  </div>
+                </div>
+
+                <div class="ref-kpis">
+                  <div class="ref-kpi">
+                    <div class="cab"><span class="ic ic-azul"><svg><use href="#i-calendario"/></svg></span>Agendamentos</div>
+                    <div class="valor">24</div>
+                    <div class="delta"><b>+12%</b> vs. ontem</div>
+                  </div>
+                  <div class="ref-kpi">
+                    <div class="cab"><span class="ic ic-verde"><svg><use href="#i-check"/></svg></span>Concluídos</div>
+                    <div class="valor">18</div>
+                    <div class="delta"><b>75%</b> do dia</div>
+                  </div>
+                  <div class="ref-kpi">
+                    <div class="cab"><span class="ic ic-laranja"><svg><use href="#i-relogio"/></svg></span>Aguardando</div>
+                    <div class="valor">4</div>
+                    <div class="delta">próximo às 15h30</div>
+                  </div>
+                  <div class="ref-kpi">
+                    <div class="cab"><span class="ic ic-teal"><svg><use href="#i-cartao"/></svg></span>Recebido</div>
+                    <div class="valor">R$ 1.840</div>
+                    <div class="delta"><b>+8%</b> na semana</div>
+                  </div>
+                </div>
+
+                <div class="ref-grade">
+                  <div>
+                    <div class="ref-cartao" style="margin-bottom:14px">
+                      <h4>Atendimentos da semana</h4>
+                      <p class="sub">Barras em <span class="mono">--oc-blue-2</span>, destaque em <span class="mono">--oc-blue-6</span></p>
+                      <div class="ref-barras" role="img" aria-label="Gráfico de barras de exemplo: segunda 12, terça 18, quarta 15, quinta 22, sexta 26, sábado 19, domingo 8">
+                        <div class="ref-barra"><i style="height:46%"></i><span>seg</span></div>
+                        <div class="ref-barra"><i style="height:69%"></i><span>ter</span></div>
+                        <div class="ref-barra"><i style="height:58%"></i><span>qua</span></div>
+                        <div class="ref-barra"><i style="height:85%"></i><span>qui</span></div>
+                        <div class="ref-barra destaque"><i style="height:100%"></i><span>sex</span></div>
+                        <div class="ref-barra"><i style="height:73%"></i><span>sáb</span></div>
+                        <div class="ref-barra"><i style="height:31%"></i><span>dom</span></div>
+                      </div>
+                    </div>
+
+                    <div class="ref-cartao">
+                      <h4>Próximos atendimentos</h4>
+                      <p class="sub">Lista de exemplo — a busca acima filtra estes itens</p>
+                      <ul class="ref-lista" id="ref-lista">
+                        <li><span class="avatar">MS</span><span class="quem"><b>Maria Silva</b><small>Hoje · 15h30 · Corte e escova</small></span><span class="ref-status st-ok">Confirmado</span></li>
+                        <li><span class="avatar">JO</span><span class="quem"><b>João Oliveira</b><small>Hoje · 16h00 · Barba</small></span><span class="ref-status st-azul">Novo</span></li>
+                        <li><span class="avatar">AC</span><span class="quem"><b>Ana Costa</b><small>Hoje · 17h15 · Manicure</small></span><span class="ref-status st-espera">Aguardando</span></li>
+                        <li><span class="avatar">PL</span><span class="quem"><b>Pedro Lima</b><small>Amanhã · 09h00 · Corte</small></span><span class="ref-status st-ok">Confirmado</span></li>
+                        <li><span class="avatar">FR</span><span class="quem"><b>Fernanda Rocha</b><small>Amanhã · 10h30 · Coloração</small></span><span class="ref-status st-azul">Novo</span></li>
+                      </ul>
+                      <p class="ref-vazio" id="ref-vazio">Nenhum atendimento com esse nome na lista de exemplo.</p>
+                    </div>
+                  </div>
+
+                  <div class="ref-cartao ref-form">
+                    <h4>Novo agendamento</h4>
+                    <p class="sub">Formulário no mesmo padrão de tokens</p>
+                    <label for="ref-nome">Cliente</label>
+                    <input id="ref-nome" type="text" placeholder="Nome do cliente" autocomplete="off" />
+                    <label for="ref-servico">Serviço</label>
+                    <select id="ref-servico">
+                      <option>Corte</option>
+                      <option>Corte e escova</option>
+                      <option>Barba</option>
+                      <option>Manicure</option>
+                      <option>Coloração</option>
+                    </select>
+                    <label for="ref-hora">Horário</label>
+                    <input id="ref-hora" type="time" value="15:30" />
+                    <div class="ref-botoes">
+                      <button type="button" class="ref-btn ref-btn-primario" id="ref-salvar"><svg><use href="#i-check"/></svg>Salvar</button>
+                      <button type="button" class="ref-btn ref-btn-secundario">Cancelar</button>
+                    </div>
+                    <p class="sub" id="ref-retorno" style="margin:12px 0 0" role="status"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bloco ref-tokens">
+          <h2><span class="num">02</span>Tokens usados neste modelo</h2>
+          <p class="desc">A lógica é a mesma da folha MRL — o que muda são os valores. Escalas de cor numeradas de 0 (mais claro) a 9 (mais escuro), como no Open Color, e medidas nomeadas, como no Design Tokens.</p>
+          <div class="escala" aria-label="Escala azul de 0 a 9">
+            <i style="background:#e7f5ff"></i><i style="background:#d0ebff"></i><i style="background:#a5d8ff"></i><i style="background:#74c0fc"></i><i style="background:#4dabf7"></i><i style="background:#339af0"></i><i style="background:#228be6"></i><i style="background:#1c7ed6"></i><i style="background:#1971c2"></i><i style="background:#1864ab"></i>
+          </div>
+          <div class="escala-rotulos"><span>--oc-blue-0 · fundo suave</span><span>--oc-blue-6 · ação</span><span>--oc-blue-9 · texto forte</span></div>
+          <div class="escala" aria-label="Escala cinza de 0 a 9">
+            <i style="background:#f8f9fa"></i><i style="background:#f1f3f5"></i><i style="background:#e9ecef"></i><i style="background:#dee2e6"></i><i style="background:#ced4da"></i><i style="background:#adb5bd"></i><i style="background:#868e96"></i><i style="background:#495057"></i><i style="background:#343a40"></i><i style="background:#212529"></i>
+          </div>
+          <div class="escala-rotulos"><span>--oc-gray-0 · fundo da tela</span><span>--oc-gray-3 · bordas</span><span>--oc-gray-9 · texto</span></div>
+          <div class="chips">
+            <span class="chip"><b>--ref-fonte</b> "Public Sans", system-ui</span>
+            <span class="chip"><b>--ref-raio</b> 10px</span>
+            <span class="chip"><b>--ref-raio-lg</b> 14px</span>
+            <span class="chip"><b>espaços</b> 8 · 12 · 16 · 24</span>
+            <span class="chip"><b>ícones</b> traço 2px · grade 24</span>
+            <span class="chip"><b>--oc-green-7</b> #2f9e44 sucesso</span>
+            <span class="chip"><b>--oc-orange-7</b> #e8590c aviso</span>
+            <span class="chip"><b>--oc-red-7</b> #e03131 erro</span>
+          </div>
+          <div class="codigo-caixa">
+            <div class="codigo-topo"><span>referencia-tokens.css</span><button type="button" class="copiar" data-copiar="codigo-ref"><svg><use href="#i-copiar"/></svg>Copiar</button></div>
+            <pre class="codigo" id="codigo-ref">:root {
+  <span class="c">/* cores — escalas estilo Open Color (0 claro → 9 escuro) */</span>
+  <span class="v">--oc-blue-0</span>: #e7f5ff;  <span class="v">--oc-blue-1</span>: #d0ebff;
+  <span class="v">--oc-blue-2</span>: #a5d8ff;  <span class="v">--oc-blue-5</span>: #339af0;
+  <span class="v">--oc-blue-6</span>: #228be6;  <span class="c">/* ação */</span>
+  <span class="v">--oc-blue-7</span>: #1c7ed6;  <span class="v">--oc-blue-9</span>: #1864ab;
+  <span class="v">--oc-gray-0</span>: #f8f9fa;  <span class="c">/* fundo */</span>
+  <span class="v">--oc-gray-2</span>: #e9ecef;  <span class="v">--oc-gray-3</span>: #dee2e6;
+  <span class="v">--oc-gray-6</span>: #868e96;  <span class="v">--oc-gray-9</span>: #212529;
+  <span class="v">--oc-green-7</span>: #2f9e44; <span class="v">--oc-orange-7</span>: #e8590c;
+  <span class="v">--oc-red-7</span>: #e03131;
+
+  <span class="c">/* fonte, raios, sombra e espaços — tokens nomeados */</span>
+  <span class="v">--ref-fonte</span>: "Public Sans", system-ui, sans-serif;
+  <span class="v">--ref-raio</span>: 10px;  <span class="v">--ref-raio-lg</span>: 14px;
+  <span class="v">--ref-sombra</span>: 0 1px 3px rgba(33,37,41,.08),
+                0 4px 14px rgba(33,37,41,.06);
+  <span class="c">/* ícones: traço 2px, grade 24×24, currentColor
+     conjunto: Lucide ou Tabler Icons */</span>
+}</pre>
+          </div>
+          <p class="dica" style="margin-top:14px">Comparação direta: trocando só os valores dos tokens, o mesmo sistema veste a identidade MRL ou esta referência clara. É para isso que a folha de configuração existe.</p>
+        </section>
+      </main>
+
+      <!-- ===================== REFERÊNCIAS ===================== -->
+      <section class="refs">
+        <h2>Referências buscadas no GitHub</h2>
+        <p class="desc">Repositórios de configuração — cores, ícones e padrões — usados como base das duas folhas. Nenhum modelo pronto foi copiado; o que veio deles é o sistema de valores.</p>
+        <div class="refs-grade">
+          <a class="ref-link" href="https://github.com/yeun/open-color" target="_blank" rel="noopener">
+            <svg><use href="#i-paleta"/></svg>
+            <span><b>Open Color — cores</b><span class="repo">yeun/open-color</span>
+            <p>Paleta aberta para interface: cada cor em escala de 0 a 9, pronta para virar variável CSS. Base das escalas azul/cinza do modelo e da lógica de papéis na folha MRL.</p></span>
+          </a>
+          <a class="ref-link" href="https://github.com/lucide-icons/lucide" target="_blank" rel="noopener">
+            <svg><use href="#i-check"/></svg>
+            <span><b>Lucide — ícones</b><span class="repo">lucide-icons/lucide</span>
+            <p>Mais de 2.000 ícones SVG de traço consistente, leves e usáveis em HTML puro. Conjunto padrão recomendado para os sistemas MRL.</p></span>
+          </a>
+          <a class="ref-link" href="https://github.com/tabler/tabler-icons" target="_blank" rel="noopener">
+            <svg><use href="#i-caixa"/></svg>
+            <span><b>Tabler Icons — ícones</b><span class="repo">tabler/tabler-icons</span>
+            <p>Mais de 7.000 ícones SVG gratuitos (MIT), grade 24×24 e traço 2px. Reserva quando o Lucide não tiver o desenho necessário.</p></span>
+          </a>
+          <a class="ref-link" href="https://github.com/tailwindlabs/heroicons" target="_blank" rel="noopener">
+            <svg><use href="#i-sino"/></svg>
+            <span><b>Heroicons — ícones</b><span class="repo">tailwindlabs/heroicons</span>
+            <p>Ícones de interface do pessoal do Tailwind, em versões outline e solid. Alternativa quando o projeto já usa o ecossistema Tailwind.</p></span>
+          </a>
+          <a class="ref-link" href="https://github.com/lukasoppermann/design-tokens" target="_blank" rel="noopener">
+            <svg><use href="#i-ajustes"/></svg>
+            <span><b>Design Tokens — configuração</b><span class="repo">lukasoppermann/design-tokens</span>
+            <p>Exporta cores, espaçamentos, fontes, raios e sombras do Figma como tokens nomeados. É a referência do formato das duas folhas: valor com nome e função.</p></span>
+          </a>
+        </div>
+        <p class="rodape">Folha MRL: identidade preto e amarelo <span class="mono">#ffc400</span> com detalhe de circuito. Modelo de referência: identidade clara azul/branco montada só com as referências acima, sem usar a marca MRL. Dados do painel de exemplo são fictícios, apenas para demonstrar o modelo.</p>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- alternador das duas folhas ---------- */
+        var abaMrl = document.getElementById("aba-mrl");
+        var abaRef = document.getElementById("aba-ref");
+        var painelMrl = document.getElementById("painel-mrl");
+        var painelRef = document.getElementById("painel-ref");
+        function mostrar(qual) {
+          var mrl = qual === "mrl";
+          abaMrl.setAttribute("aria-selected", mrl ? "true" : "false");
+          abaRef.setAttribute("aria-selected", mrl ? "false" : "true");
+          painelMrl.hidden = !mrl;
+          painelRef.hidden = mrl;
+        }
+        abaMrl.addEventListener("click", function () { mostrar("mrl"); });
+        abaRef.addEventListener("click", function () { mostrar("ref"); });
+
+        /* ---------- aviso rápido ---------- */
+        var toast = document.getElementById("toast");
+        var toastTimer = null;
+        function avisar(texto) {
+          toast.textContent = texto;
+          toast.classList.add("mostrar");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toast.classList.remove("mostrar"); }, 2200);
+        }
+
+        /* ---------- copiar (com alternativa sem clipboard API) ---------- */
+        function copiarTexto(texto, mensagem) {
+          function pronto() { avisar(mensagem); }
+          function alternativo() {
+            var ta = document.createElement("textarea");
+            ta.value = texto;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); pronto(); }
+            catch (e) { avisar("Não consegui copiar automaticamente."); }
+            document.body.removeChild(ta);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto).then(pronto, alternativo);
+          } else { alternativo(); }
+        }
+        document.querySelectorAll("[data-copiar]").forEach(function (botao) {
+          botao.addEventListener("click", function () {
+            var alvo = document.getElementById(botao.getAttribute("data-copiar"));
+            copiarTexto(alvo.innerText.trim(), "Código copiado. É só colar no CSS do projeto.");
+          });
+        });
+
+        /* ---------- cores MRL (toque copia o hex) ---------- */
+        var cores = [
+          ["Preto", "--mrl-preto", "#0a0a0a"],
+          ["Superfície", "--mrl-superficie", "#141414"],
+          ["Superfície 2", "--mrl-superficie-2", "#1e1e1e"],
+          ["Borda", "--mrl-borda", "#2a2a2a"],
+          ["Amarelo MRL", "--mrl-amarelo", "#ffc400"],
+          ["Amarelo hover", "--mrl-amarelo-hover", "#ffd23f"],
+          ["Amarelo escuro", "--mrl-amarelo-escuro", "#c99700"],
+          ["Texto", "--mrl-texto", "#f5f5f5"],
+          ["Texto suave", "--mrl-texto-suave", "#a8a8a8"],
+          ["Sucesso", "--mrl-sucesso", "#2fbf71"],
+          ["Aviso", "--mrl-aviso", "#ff9500"],
+          ["Erro", "--mrl-erro", "#ff4d4d"],
+          ["Informação", "--mrl-info", "#3aa0ff"]
+        ];
+        var caixaCores = document.getElementById("cores-mrl");
+        cores.forEach(function (c) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "cor";
+          b.setAttribute("aria-label", "Copiar " + c[0] + " " + c[2]);
+          b.innerHTML = '<span class="amostra" style="background:' + c[2] + '"></span>' +
+            '<span class="info"><span class="nome">' + c[0] + '</span>' +
+            '<span class="var">' + c[1] + '</span>' +
+            '<span class="hex">' + c[2] + "</span></span>";
+          b.addEventListener("click", function () {
+            copiarTexto(c[2], c[0] + " " + c[2] + " copiado.");
+          });
+          caixaCores.appendChild(b);
+        });
+
+        /* ---------- ícones MRL ---------- */
+        var icones = [
+          ["i-inicio", "Início"], ["i-calendario", "Agenda"], ["i-usuarios", "Clientes"],
+          ["i-caixa", "Estoque"], ["i-grafico", "Relatórios"], ["i-ajustes", "Ajustes"],
+          ["i-busca", "Buscar"], ["i-sino", "Avisos"], ["i-mais", "Adicionar"],
+          ["i-check", "Confirmar"], ["i-x", "Fechar"], ["i-seta", "Avançar"],
+          ["i-cartao", "Pagamento"], ["i-relogio", "Horário"], ["i-arquivo", "Documento"],
+          ["i-mensagem", "Mensagem"], ["i-cadeado", "Senha"], ["i-copiar", "Copiar"]
+        ];
+        var caixaIcones = document.getElementById("icones-mrl");
+        icones.forEach(function (ic) {
+          var d = document.createElement("div");
+          d.className = "icone";
+          d.innerHTML = '<svg aria-hidden="true"><use href="#' + ic[0] + '"/></svg><span>' + ic[1] + "</span>";
+          caixaIcones.appendChild(d);
+        });
+
+        /* ---------- modelo: menu ativo ---------- */
+        var menu = document.getElementById("ref-menu");
+        menu.querySelectorAll("button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            menu.querySelectorAll("button").forEach(function (x) { x.classList.remove("ativo"); });
+            b.classList.add("ativo");
+          });
+        });
+
+        /* ---------- modelo: busca filtra a lista ---------- */
+        var busca = document.getElementById("ref-busca");
+        var itens = document.querySelectorAll("#ref-lista li");
+        var vazio = document.getElementById("ref-vazio");
+        busca.addEventListener("input", function () {
+          var termo = busca.value.trim().toLowerCase();
+          var visiveis = 0;
+          itens.forEach(function (li) {
+            var mostra = li.textContent.toLowerCase().indexOf(termo) !== -1;
+            li.style.display = mostra ? "" : "none";
+            if (mostra) visiveis++;
+          });
+          vazio.style.display = visiveis === 0 ? "block" : "none";
+        });
+
+        /* ---------- modelo: salvar do formulário de exemplo ---------- */
+        var salvar = document.getElementById("ref-salvar");
+        var retorno = document.getElementById("ref-retorno");
+        salvar.addEventListener("click", function () {
+          var nome = document.getElementById("ref-nome").value.trim();
+          var servico = document.getElementById("ref-servico").value;
+          var hora = document.getElementById("ref-hora").value;
+          retorno.textContent = nome
+            ? "Exemplo: " + nome + " · " + servico + (hora ? " · " + hora : "") + " — num sistema real, aqui gravaria na planilha."
+            : "Exemplo: preencha o nome do cliente para ver o retorno do formulário.";
+        });
+      })();
+    </script>
+  </body>
+</html>
