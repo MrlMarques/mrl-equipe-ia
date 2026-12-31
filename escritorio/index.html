@@ -22,7 +22,7 @@ button{font:inherit;cursor:pointer;min-height:40px}
 .stage{position:relative;min-height:100dvh;overflow:hidden;background:radial-gradient(900px 500px at 50% -10%,#2a2408,#0a0a0c 65%)}
 #scene{position:absolute;inset:0}
 #scene canvas{display:block;touch-action:none}
-.badge{position:absolute;top:16px;left:16px;z-index:5;display:flex;gap:10px;align-items:center;background:rgba(10,10,12,.72);border:1px solid rgba(255,196,0,.35);border-radius:14px;padding:9px 13px;backdrop-filter:blur(8px)}
+.badge{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));z-index:5;display:flex;gap:10px;align-items:center;background:rgba(10,10,12,.72);border:1px solid rgba(255,196,0,.35);border-radius:14px;padding:9px 13px;backdrop-filter:blur(8px)}
 .hex{width:34px;height:34px;display:grid;place-items:center;color:#111;background:var(--gold);font-weight:800;font-size:11px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
 .badge b{font-size:14px;letter-spacing:.02em}.badge small{display:block;color:var(--mut);font-size:11px;margin-top:1px}
 .live{white-space:nowrap;margin-left:4px;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:10px;color:var(--gold2);border:1px solid rgba(255,196,0,.4);padding:3px 7px;border-radius:999px}
@@ -32,14 +32,14 @@ button{font:inherit;cursor:pointer;min-height:40px}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fffbe9;border-bottom:0}
 .bubble.show{opacity:1}
 .bubble b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
-.controls{position:absolute;left:16px;right:16px;bottom:16px;z-index:7;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));right:calc(16px + env(safe-area-inset-right,0px));bottom:16px;z-index:7;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .controls .spacer{flex:1}
 .btn{border:1px solid var(--line);background:rgba(19,19,23,.88);color:var(--txt);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;backdrop-filter:blur(8px)}
 .btn:hover{border-color:var(--gold)}
 .btn.primary{background:var(--gold);color:#141100;border-color:var(--gold)}
 .btn.on{border-color:var(--gold);color:var(--gold2)}
-.hint{position:absolute;right:16px;top:16px;z-index:5;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:11px;color:var(--mut);background:rgba(10,10,12,.6);padding:7px 10px;border-radius:999px;border:1px solid var(--line)}
-aside{background:linear-gradient(180deg,#141419,#0e0e11);border-left:1px solid var(--line);padding:20px 18px 28px;overflow:auto;max-height:100dvh}
+.hint{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));z-index:5;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:11px;color:var(--mut);background:rgba(10,10,12,.6);padding:7px 10px;border-radius:999px;border:1px solid var(--line)}
+aside{background:linear-gradient(180deg,#141419,#0e0e11);border-left:1px solid var(--line);padding:calc(20px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) 28px 18px;overflow:auto;max-height:100dvh}
 aside h1{font-size:21px;line-height:1.15;margin:2px 0 6px}
 aside .sub{color:var(--mut);font-size:13px;line-height:1.5;margin:0 0 18px}
 .sec{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:20px 0 10px;display:flex;justify-content:space-between;align-items:center}
@@ -66,10 +66,10 @@ aside .sub{color:var(--mut);font-size:13px;line-height:1.5;margin:0 0 18px}
 @media(max-width:900px){
  .layout{grid-template-columns:1fr}
  .stage{min-height:64dvh;height:64dvh}
- aside{max-height:none;border-left:0;border-top:1px solid var(--line)}
+ aside{max-height:none;border-left:0;border-top:1px solid var(--line);padding-top:20px;padding-left:calc(18px + env(safe-area-inset-left,0px))}
  .hint{display:none}
  .bubble{max-width:180px;font-size:12px}
- .controls{bottom:12px;left:12px;right:12px}
+ .controls{bottom:12px;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px))}
  .btn{padding:8px 12px;font-size:12.5px}
 }
 .hex{background:none;clip-path:none}
@@ -121,17 +121,17 @@ aside .sub{color:var(--mut);font-size:13px;line-height:1.5;margin:0 0 18px}
 .links a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);text-decoration:none;font-size:13.5px;font-weight:700;padding:10px;text-align:center}
 .links a:hover{border-color:var(--gold)}
 .links a.wa{border-color:rgba(74,222,128,.45)}
-.demoBar{position:absolute;top:76px;left:16px;z-index:8;display:none;align-items:center;gap:10px;background:rgba(20,17,0,.88);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:7px 8px 7px 14px;font-size:12px;font-weight:700;backdrop-filter:blur(8px);max-width:calc(100% - 32px)}
+.demoBar{position:absolute;top:calc(76px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));z-index:8;display:none;align-items:center;gap:10px;background:rgba(20,17,0,.88);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:7px 8px 7px 14px;font-size:12px;font-weight:700;backdrop-filter:blur(8px);max-width:calc(100% - 32px)}
 .demoBar.show{display:flex}
 .demoBar button{border:1px solid var(--gold);background:transparent;color:var(--gold2);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;min-height:34px}
 .btn{min-height:44px}
 .btn:focus-visible,.agent:focus-visible,.links a:focus-visible,.send:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:900px){
  .stats{gap:7px}.stat b{font-size:22px}
- .demoBar{top:auto;bottom:118px;left:12px}
+ .demoBar{top:auto;bottom:118px;left:calc(12px + env(safe-area-inset-left,0px))}
  .links{grid-template-columns:1fr}
  .controls .btn{flex:1 1 auto}
- .badge{left:12px;right:12px;top:12px;padding:8px 11px;flex-wrap:wrap}
+ .badge{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:8px 11px;flex-wrap:wrap}
  .badge .live{margin-left:46px}
  .badge b{font-size:13px}
  .badge small{font-size:10.5px}
@@ -142,8 +142,8 @@ aside .sub{color:var(--mut);font-size:13px;line-height:1.5;margin:0 0 18px}
 .stage:fullscreen,.stage:-webkit-full-screen{width:100%;height:100%;min-height:0;background:#000}
 .stage.fs-fallback{position:fixed;inset:0;width:100%;height:100dvh;min-height:100dvh;z-index:1000;background:#000}
 html.fs-lock,body.fs-lock{overflow:hidden;overscroll-behavior:none}
-.stage.fs-fallback .controls,.stage:fullscreen .controls,.stage:-webkit-full-screen .controls{bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.stage.fs-fallback .badge,.stage:fullscreen .badge{top:max(12px,env(safe-area-inset-top,0px))}
+.stage.fs-fallback .controls,.stage:fullscreen .controls,.stage:-webkit-full-screen .controls{bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+.stage.fs-fallback .badge,.stage:fullscreen .badge,.stage:-webkit-full-screen .badge{top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px))}
 #fsBtn.on{background:var(--gold);color:#141100;border-color:var(--gold)}
 </style>
 </head>
