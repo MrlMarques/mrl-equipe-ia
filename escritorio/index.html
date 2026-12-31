@@ -138,6 +138,13 @@ aside .sub{color:var(--mut);font-size:13px;line-height:1.5;margin:0 0 18px}
  #runBtn{flex:1 1 100%}
 }
 @media(prefers-reduced-motion:reduce){.live i{animation:none}.progress i{transition:none}}
+/* tela cheia: API nativa onde existe; fallback CSS no iPhone (Safari não tem requestFullscreen em elementos) */
+.stage:fullscreen,.stage:-webkit-full-screen{width:100%;height:100%;min-height:0;background:#000}
+.stage.fs-fallback{position:fixed;inset:0;width:100%;height:100dvh;min-height:100dvh;z-index:1000;background:#000}
+html.fs-lock,body.fs-lock{overflow:hidden;overscroll-behavior:none}
+.stage.fs-fallback .controls,.stage:fullscreen .controls,.stage:-webkit-full-screen .controls{bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.stage.fs-fallback .badge,.stage:fullscreen .badge{top:max(12px,env(safe-area-inset-top,0px))}
+#fsBtn.on{background:var(--gold);color:#141100;border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -157,7 +164,7 @@ aside .sub{color:var(--mut);font-size:13px;line-height:1.5;margin:0 0 18px}
     <button class="btn viewBtn" data-view="openrouter">OpenRouter</button>
     <span class="spacer"></span>
     <button class="btn" id="rotateBtn">Girar câmera</button>
-    <button class="btn" id="fsBtn">Tela cheia</button>
+    <button class="btn" id="fsBtn" aria-pressed="false">Tela cheia</button>
   </div>
  </section>
 
@@ -795,10 +802,69 @@ document.querySelectorAll('.viewBtn').forEach(function(b){b.addEventListener('cl
  if(b.dataset.view==='geral')goView('geral');else focusAgent(b.dataset.view);});});
 document.getElementById('rotateBtn').addEventListener('click',function(){
  controls.autoRotate=!controls.autoRotate;this.classList.toggle('on',controls.autoRotate);});
-document.getElementById('fsBtn').addEventListener('click',function(){
- if(document.fullscreenElement){document.exitFullscreen();}
- else if(stage.requestFullscreen){stage.requestFullscreen();}
+/* tela cheia: tenta a API nativa (PC/Android); no iPhone o Safari não suporta
+   requestFullscreen em elementos, então cai para o fallback CSS que expande
+   a cena para a viewport inteira, com os controles visíveis. */
+var fsBtn=document.getElementById('fsBtn'),fsFallback=false,fsScrollY=0;
+function isNativeFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function syncFsBtn(){
+ var on=fsFallback||isNativeFs();
+ fsBtn.textContent=on?'Sair da tela cheia':'Tela cheia';
+ fsBtn.classList.toggle('on',on);
+ fsBtn.setAttribute('aria-pressed',on?'true':'false');
+}
+function fsResize(){
+ requestAnimationFrame(resize);
+ setTimeout(resize,80);setTimeout(resize,350);
+}
+function enterFallback(){
+ if(fsFallback)return;
+ fsFallback=true;fsScrollY=window.scrollY||window.pageYOffset||0;
+ stage.classList.add('fs-fallback');
+ document.documentElement.classList.add('fs-lock');
+ document.body.classList.add('fs-lock');
+ syncFsBtn();fsResize();
+}
+function exitFallback(){
+ if(!fsFallback)return;
+ fsFallback=false;
+ stage.classList.remove('fs-fallback');
+ document.documentElement.classList.remove('fs-lock');
+ document.body.classList.remove('fs-lock');
+ window.scrollTo(0,fsScrollY);
+ syncFsBtn();fsResize();
+}
+function onFsChange(){
+ /* se a API nativa entrou depois do fallback, ela assume e o fallback sai */
+ if(isNativeFs()&&fsFallback){
+  fsFallback=false;stage.classList.remove('fs-fallback');
+  document.documentElement.classList.remove('fs-lock');
+  document.body.classList.remove('fs-lock');
+ }
+ syncFsBtn();fsResize();
+}
+document.addEventListener('fullscreenchange',onFsChange);
+document.addEventListener('webkitfullscreenchange',onFsChange);
+document.addEventListener('keydown',function(e){
+ if((e.key==='Escape'||e.key==='Esc')&&fsFallback)exitFallback();
 });
+fsBtn.addEventListener('click',function(){
+ if(fsFallback){exitFallback();return;}
+ if(isNativeFs()){
+  var exit=document.exitFullscreen||document.webkitExitFullscreen;
+  if(exit)exit.call(document);
+  return;
+ }
+ var req=stage.requestFullscreen||stage.webkitRequestFullscreen;
+ if(!req){enterFallback();return;}
+ try{
+  var p=req.call(stage);
+  if(p&&typeof p.catch==='function')p.catch(function(){enterFallback();});
+  /* alguns navegadores retornam undefined e falham em silêncio */
+  setTimeout(function(){if(!isNativeFs()&&!fsFallback)enterFallback();},800);
+ }catch(e){enterFallback();}
+});
+syncFsBtn();
 
 /* click an agent in 3D */
 var ray=new THREE.Raycaster(),downAt=null;
@@ -890,7 +956,10 @@ function resize(){
  else camera.fov=42;
  camera.updateProjectionMatrix();
 }
-window.addEventListener('resize',resize);resize();
+window.addEventListener('resize',resize);
+window.addEventListener('orientationchange',function(){setTimeout(resize,80);setTimeout(resize,350);});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
+resize();
 
 var clock=new THREE.Clock(),screenTimer=0;
 function animate(){
