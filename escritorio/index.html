@@ -187,7 +187,7 @@ html.fs-lock,body.fs-lock{overflow:hidden;overscroll-behavior:none}
       <span class="count" id="reqCount">0/200</span>
       <button class="send" id="reqSend" type="submit" disabled>Enviar solicitação</button>
     </div>
-    <p class="formnote">A solicitação entra na fila da equipe. <b>Nada executa automaticamente:</b> o Muse só executa o que você confirmar no chat.</p>
+    <p class="formnote"><b>Execução automática autorizada:</b> a equipe começa em até 1 minuto e o resultado chega no chat do Murilo.</p>
     <div class="formmsg" id="reqMsg" role="status"></div>
   </form>
 
@@ -255,7 +255,7 @@ function reqStatus(raw){
  var s=norm(raw);
  if(/conclu|finaliz|entregue|pronto/.test(s))return {label:'Concluída',kind:'done'};
  if(/andamento|execut|trabalh|atual/.test(s))return {label:'Em andamento',kind:'work'};
- if(/aguard|esper|fila|pendente|nova/.test(s))return {label:'Aguardando confirmação',kind:'waitc'};
+ if(/aguard|esper|fila|pendente|nova/.test(s))return {label:'Na fila — execução automática',kind:'waitc'};
  if(/cancel|erro|falha/.test(s))return {label:'Cancelada / erro',kind:'err'};
  return {label:raw?String(raw):'Registrada',kind:''};
 }
@@ -306,7 +306,7 @@ function renderRequests(){
  live.novas.forEach(function(r){items.push({r:r,force:null,kind:null});});
  live.historico.slice(0,8).forEach(function(r){items.push({r:r,force:null,kind:null});});
  if(!live.everLoaded){box.innerHTML='<div class="empty">'+(live.connected===false?'Não foi possível carregar as solicitações agora. Tentando de novo a cada 5 segundos…':'Buscando as solicitações da equipe…')+'</div>';return;}
- if(!items.length){box.innerHTML='<div class="empty">Nenhuma solicitação registrada ainda. Envie a primeira no campo acima — ela entra na fila e aguarda a sua confirmação no chat.</div>';return;}
+ if(!items.length){box.innerHTML='<div class="empty">Nenhuma solicitação registrada ainda. Envie a primeira no campo acima — ela entra na fila e a equipe executa automaticamente, sem confirmação no chat.</div>';return;}
  box.innerHTML=items.map(function(it){
   var r=it.r||{};
   var titulo=pick(r,['titulo','title','nome','descricao','texto'])||'Solicitação sem título';
@@ -444,7 +444,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)fetc
    .then(function(){
     ta.value='';sync();
     msg.className='formmsg ok';
-    msg.textContent='Solicitação enviada e registrada na fila da equipe. Nada executa automaticamente — confirme com o Muse no chat para começar.';
+    msg.textContent='Solicitação enviada! Execução automática autorizada — a equipe já vai começar, sem precisar confirmar no chat. O resultado chega no chat do Murilo.';
     fetchDados();
    })
    .catch(function(){
