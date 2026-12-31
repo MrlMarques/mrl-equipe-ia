@@ -36,7 +36,6 @@ button{font:inherit;cursor:pointer;min-height:40px}
 .controls .spacer{flex:1}
 .btn{border:1px solid var(--line);background:rgba(19,19,23,.88);color:var(--txt);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;backdrop-filter:blur(8px)}
 .btn:hover{border-color:var(--gold)}
-.btn.primary{background:var(--gold);color:#141100;border-color:var(--gold)}
 .btn.on{border-color:var(--gold);color:var(--gold2)}
 .hint{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));z-index:5;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:11px;color:var(--mut);background:rgba(10,10,12,.6);padding:7px 10px;border-radius:999px;border:1px solid var(--line)}
 aside{background:linear-gradient(180deg,#141419,#0e0e11);border-left:1px solid var(--line);padding:calc(20px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) 28px 18px;overflow:auto;max-height:100dvh}
@@ -104,7 +103,6 @@ aside .sub{color:var(--mut);font-size:13px;line-height:1.5;margin:0 0 18px}
 .chip.waitc{color:var(--gold2);border-color:rgba(255,196,0,.5)}
 .chip.done{color:#93c5fd;border-color:rgba(122,168,255,.5)}
 .chip.err{color:#fca5a5;border-color:rgba(248,113,113,.55)}
-.chip.demo{color:#141100;background:var(--gold);border-color:var(--gold)}
 .req{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px}
 .req b{font-size:13.5px;line-height:1.4}
 .req p{margin:5px 0 0;color:var(--mut);font-size:12.5px;line-height:1.5}
@@ -121,21 +119,16 @@ aside .sub{color:var(--mut);font-size:13px;line-height:1.5;margin:0 0 18px}
 .links a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);text-decoration:none;font-size:13.5px;font-weight:700;padding:10px;text-align:center}
 .links a:hover{border-color:var(--gold)}
 .links a.wa{border-color:rgba(74,222,128,.45)}
-.demoBar{position:absolute;top:calc(76px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));z-index:8;display:none;align-items:center;gap:10px;background:rgba(20,17,0,.88);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:7px 8px 7px 14px;font-size:12px;font-weight:700;backdrop-filter:blur(8px);max-width:calc(100% - 32px)}
-.demoBar.show{display:flex}
-.demoBar button{border:1px solid var(--gold);background:transparent;color:var(--gold2);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;min-height:34px}
 .btn{min-height:44px}
 .btn:focus-visible,.agent:focus-visible,.links a:focus-visible,.send:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:900px){
  .stats{gap:7px}.stat b{font-size:22px}
- .demoBar{top:auto;bottom:118px;left:calc(12px + env(safe-area-inset-left,0px))}
  .links{grid-template-columns:1fr}
  .controls .btn{flex:1 1 auto}
  .badge{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:8px 11px;flex-wrap:wrap}
  .badge .live{margin-left:46px}
  .badge b{font-size:13px}
  .badge small{font-size:10.5px}
- #runBtn{flex:1 1 100%}
 }
 @media(prefers-reduced-motion:reduce){.live i{animation:none}.progress i{transition:none}}
 /* tela cheia: API nativa onde existe; fallback CSS no iPhone (Safari não tem requestFullscreen em elementos) */
@@ -152,12 +145,10 @@ html.fs-lock,body.fs-lock{overflow:hidden;overscroll-behavior:none}
  <section class="stage" id="stage">
   <div id="scene" aria-label="Escritório 3D da equipe MRL Marques"></div>
   <div class="badge"><div class="hex" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="50,5 89,27 89,73 50,95 11,73 11,27" fill="none" stroke="#ffc400" stroke-width="7"/><path d="M50 50 L50 22 M50 50 L74 64 M50 50 L26 64" stroke="#ffc400" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="8" fill="#ffc400"/><circle cx="50" cy="22" r="5" fill="#ffc400"/><circle cx="74" cy="64" r="5" fill="#ffc400"/><circle cx="26" cy="64" r="5" fill="#ffc400"/></svg></div><div><b>Escritório da Equipe MRL Marques</b><small>Sistemas sob medida para a sua empresa</small></div><span class="live wait" id="connPill"><i></i><span id="connPillTxt">CONECTANDO</span></span></div>
-  <div class="demoBar" id="demoBar"><span>Modo demonstração — animação de exemplo, não é atividade real</span><button id="stopDemoBtn" type="button">Parar</button></div>
   <div class="hint">arraste para girar · role ou pinçe para aproximar · toque num agente</div>
   <div class="bubble" id="bubble"><b id="bubbleName">Muse</b><span id="bubbleText"></span></div>
   <div id="err"></div>
   <div class="controls">
-    <button class="btn primary" id="runBtn">▶ Demonstrar fluxo (exemplo)</button>
     <button class="btn viewBtn on" data-view="geral">Vista geral</button>
     <button class="btn viewBtn" data-view="muse">Muse</button>
     <button class="btn viewBtn" data-view="gemini">Gemini</button>
@@ -201,7 +192,7 @@ html.fs-lock,body.fs-lock{overflow:hidden;overscroll-behavior:none}
     <div><b>Gemini</b>constrói</div><div class="arr">→</div>
     <div><b>OpenRouter</b>revisa</div>
   </div>
-  <p class="sub" style="margin-top:10px">Depois da revisão, volta pro Muse conferir e entregar pra você. O botão “Demonstrar fluxo” mostra esse caminho como animação de exemplo.</p>
+  <p class="sub" style="margin-top:10px">Depois da revisão, volta pro Muse conferir e entregar pra você.</p>
 
   <div class="sec"><span>Solicitações recentes</span><span style="color:var(--mut);letter-spacing:0">dados reais</span></div>
   <div id="requests"><div class="empty">Buscando as solicitações da equipe…</div></div>
@@ -226,15 +217,12 @@ window.addEventListener('error',function(e){var d=document.getElementById('err')
 var API='https://script.google.com/macros/s/AKfycbyS0jUOeE1MQEnETxl3Vwyk8gZ8nMkvcyI5KGZxtqjjRP4u0yisWwXXd4XH1hPP6fhD/exec';
 
 var AGENTS=[
- {id:'muse',name:'Muse',role:'Maestro — coordena, planeja, testa e entrega',color:0xffc400,css:'#ffc400',skin:0xf2c49b,shirt:0x1c1c22,accent:0xffc400,pos:[0,0,-1.1],status:'Conectando…',statusKind:'waitc',working:false,task:'Buscando o status real da equipe…',last:'—',prog:null,
-  lines:['Recebi a solicitação. Vou quebrar em tarefas e delegar.','Gemini, essa parte é sua: tarefa fechada, com o resultado esperado.','Revisão aprovada. Conferindo e entregando pra você, Murilo.']},
- {id:'gemini',name:'Gemini',role:'Construtor — executa as tarefas fechadas',color:0x7aa8ff,css:'#7aa8ff',skin:0xc98d64,shirt:0x24304d,accent:0x7aa8ff,pos:[-3.6,0,1.15],status:'Conectando…',statusKind:'waitc',working:false,task:'Buscando o status real da equipe…',last:'—',prog:null,
-  lines:['Recebido! Começando a construir agora.','Estrutura pronta, ligando os detalhes…','Terminei. Mandando pra revisão do OpenRouter.']},
- {id:'openrouter',name:'OpenRouter',role:'Revisor — confere qualidade e erros',color:0x39d6b5,css:'#39d6b5',skin:0x8a5a3b,shirt:0x123a33,accent:0x39d6b5,pos:[3.6,0,1.15],status:'Conectando…',statusKind:'waitc',working:false,task:'Buscando o status real da equipe…',last:'—',prog:null,
-  lines:['Recebi pra revisar. Conferindo ponto a ponto.','Achei um detalhe pra ajustar antes de entregar.','Tudo certo por aqui. Aprovado!']}
+ {id:'muse',name:'Muse',role:'Maestro — coordena, planeja, testa e entrega',color:0xffc400,css:'#ffc400',skin:0xf2c49b,shirt:0x1c1c22,accent:0xffc400,pos:[0,0,-1.1],status:'Conectando…',statusKind:'waitc',working:false,task:'Buscando o status real da equipe…',last:'—',prog:null},
+ {id:'gemini',name:'Gemini',role:'Construtor — executa as tarefas fechadas',color:0x7aa8ff,css:'#7aa8ff',skin:0xc98d64,shirt:0x24304d,accent:0x7aa8ff,pos:[-3.6,0,1.15],status:'Conectando…',statusKind:'waitc',working:false,task:'Buscando o status real da equipe…',last:'—',prog:null},
+ {id:'openrouter',name:'OpenRouter',role:'Revisor — confere qualidade e erros',color:0x39d6b5,css:'#39d6b5',skin:0x8a5a3b,shirt:0x123a33,accent:0x39d6b5,pos:[3.6,0,1.15],status:'Conectando…',statusKind:'waitc',working:false,task:'Buscando o status real da equipe…',last:'—',prog:null}
 ];
 
-var live={connected:null,everLoaded:false,lastOk:null,novas:[],atual:null,eventos:[],historico:[],selected:null,demoFeed:[]};
+var live={connected:null,everLoaded:false,lastOk:null,novas:[],atual:null,eventos:[],historico:[],selected:null};
 
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function pick(obj,names){if(!obj)return null;for(var i=0;i<names.length;i++){if(obj[names[i]]!=null&&obj[names[i]]!=='')return obj[names[i]];}return null;}
@@ -326,25 +314,17 @@ function eventParts(e){
 }
 function renderFeed(){
  var box=document.getElementById('feed');
- var html=live.demoFeed.map(function(e){
-  return '<div class="evt" style="--c:'+e.c+'"><span class="chip demo">Demonstração</span> <time>agora (exemplo)</time><br><b>'+esc(e.who)+'</b><p>'+esc(e.what)+'</p></div>';
- }).join('');
  if(!live.everLoaded&&!live.eventos.length){
-  box.innerHTML=html+'<div class="empty">'+(live.connected===false?'Não foi possível carregar a atividade agora. Tentando de novo a cada 5 segundos…':'Buscando a atividade real da equipe…')+'</div>';return;
+  box.innerHTML='<div class="empty">'+(live.connected===false?'Não foi possível carregar a atividade agora. Tentando de novo a cada 5 segundos…':'Buscando a atividade real da equipe…')+'</div>';return;
  }
  if(!live.eventos.length){
-  box.innerHTML=html+'<div class="empty">Nenhum evento ao vivo no momento. Quando a equipe estiver trabalhando numa solicitação, os passos aparecem aqui em tempo real.</div>';return;
+  box.innerHTML='<div class="empty">Nenhum evento ao vivo no momento. Quando a equipe estiver trabalhando numa solicitação, os passos aparecem aqui em tempo real.</div>';return;
  }
- box.innerHTML=html+live.eventos.slice(0,10).map(function(e){
+ box.innerHTML=live.eventos.slice(0,10).map(function(e){
   var p=eventParts(e),a=agentByKey(p.who);
   return '<div class="evt" style="--c:'+(a?a.css:'#ffc400')+'">'+(p.when?'<time>'+esc(p.when)+'</time><br>':'')+'<b>'+esc(p.who)+'</b>'+(p.what?'<p>'+esc(p.what)+'</p>':'')+'</div>';
  }).join('');
 }
-function pushFeed(a,what){
- live.demoFeed.unshift({c:a.css,who:a.name,what:what});
- live.demoFeed=live.demoFeed.slice(0,4);renderFeed();
-}
-function clearDemoFeed(){live.demoFeed=[];renderFeed();}
 
 function renderStats(){
  var abertas=live.novas.length+(live.atual?1:0);
@@ -760,15 +740,6 @@ function buildAgent(a){
 }
 AGENTS.forEach(buildAgent);
 
-/* task orb that flies between desks during the demo */
-var orb=new THREE.Group();
-var orbCore=new THREE.Mesh(new THREE.SphereGeometry(.17,22,18),new THREE.MeshBasicMaterial({color:0xffc400}));
-orb.add(orbCore);
-var orbRing=new THREE.Mesh(new THREE.TorusGeometry(.28,.03,10,36),new THREE.MeshBasicMaterial({color:0xffe6a3}));
-orbRing.rotation.x=Math.PI/2.4;orb.add(orbRing);
-var orbLight=new THREE.PointLight(0xffc400,6,5,1.8);orb.add(orbLight);
-orb.visible=false;scene.add(orb);
-
 /* dust particles */
 var pGeo=new THREE.BufferGeometry(),pCount=260,pPos=new Float32Array(pCount*3);
 for(var pi=0;pi<pCount;pi++){pPos[pi*3]=(Math.random()-.5)*12;pPos[pi*3+1]=Math.random()*4.6+.3;pPos[pi*3+2]=(Math.random()-.5)*9;}
@@ -900,59 +871,21 @@ function placeBubble(){
  bubble.style.opacity=projV.z<1?'':'0';
 }
 
-/* ---------- demo flow ---------- */
-var demo=null;
-function orbBetween(fromId,toId,color){
- var f=AGENTS.find(function(a){return a.id===fromId;}),t=AGENTS.find(function(a){return a.id===toId;});
- orbCore.material.color.set(color);orbRing.material.color.set(color);orbLight.color.set(color);
- return {from:new THREE.Vector3(f.pos[0],2.1,f.pos[2]+.6),to:new THREE.Vector3(t.pos[0],2.1,t.pos[2]+.6)};
-}
-var STEPS=[
- {agent:'muse',line:0,view:'muse',feed:'Recebeu a solicitação de exemplo e planejou as tarefas.',orb:null,ms:3400},
- {agent:'gemini',line:0,view:'gemini',feed:'Recebeu a tarefa fechada do Muse e começou a construir.',orb:['muse','gemini',0x7aa8ff],ms:3400},
- {agent:'gemini',line:2,view:'gemini',feed:'Terminou a construção e enviou pra revisão.',orb:null,ms:3000},
- {agent:'openrouter',line:0,view:'openrouter',feed:'Revisando o que o Gemini entregou, ponto a ponto.',orb:['gemini','openrouter',0x39d6b5],ms:3400},
- {agent:'openrouter',line:2,view:'openrouter',feed:'Revisão aprovada, sem erros encontrados.',orb:null,ms:3000},
- {agent:'muse',line:2,view:'geral',feed:'Conferiu tudo e entregou o resultado pra você.',orb:['openrouter','muse',0xffc400],ms:4200}
-];
-function endDemo(){
- demo=null;orb.visible=false;
- document.getElementById('demoBar').classList.remove('show');
- var btn=document.getElementById('runBtn');btn.disabled=false;btn.textContent='▶ Demonstrar fluxo (exemplo)';
-}
-function runStep(i){
- if(i>=STEPS.length){endDemo();return;}
- var s=STEPS[i],a=AGENTS.find(function(x){return x.id===s.agent;});
- AGENTS.forEach(function(x){agentObjs[x.id].ring.material.opacity=x.id===s.agent?.9:0;});
- goView(s.view);say(a,a.lines[s.line],s.ms+600);pushFeed(a,s.feed);
- if(s.orb){var path=orbBetween(s.orb[0],s.orb[1],s.orb[2]);orb.visible=true;
-   demo={step:i,until:performance.now()+s.ms,path:path,orbT:0};}
- else{demo={step:i,until:performance.now()+s.ms,path:null};}
-}
-document.getElementById('runBtn').addEventListener('click',function(){
- this.disabled=true;this.textContent='Demonstração em andamento…';
- document.getElementById('demoBar').classList.add('show');
- clearDemoFeed();runStep(0);
-});
-document.getElementById('stopDemoBtn').addEventListener('click',function(){
- endDemo();clearDemoFeed();goView('geral');
-});
-
 /* idle chatter so the office feels alive */
 setInterval(function(){
- if(demo||bubbleAgent||document.hidden)return;
+ if(bubbleAgent||document.hidden)return;
  var working=AGENTS.filter(function(a){return a.working;});
  var a=working.length?working[Math.floor(Math.random()*working.length)]:AGENTS[Math.floor(Math.random()*3)];
  say(a,a.working?('Trabalhando: '+a.task):(a.status+' — '+a.task),3400);
 },14000);
-setTimeout(function(){if(!demo)say(AGENTS[0],'Oi, Murilo! Este é o escritório da equipe, com status real. Envie uma solicitação ao lado ou toque em “Demonstrar fluxo” pra ver um exemplo animado.',6000);},900);
+setTimeout(function(){say(AGENTS[0],'Oi, Murilo! Este é o escritório da equipe, com status real. Envie uma solicitação ao lado e acompanhe o trabalho por aqui.',6000);},900);
 
 /* ---------- loop / resize ---------- */
 function resize(){
  var w=stage.clientWidth,h=stage.clientHeight;
  renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
  camera.aspect=w/h;
- if(w<h){camera.fov=56;if(!camAnim&&!demo&&camera.position.length()>11.5)camera.position.setLength(11.5);}
+ if(w<h){camera.fov=56;if(!camAnim&&camera.position.length()>11.5)camera.position.setLength(11.5);}
  else camera.fov=42;
  camera.updateProjectionMatrix();
 }
@@ -973,9 +906,9 @@ function animate(){
  controls.update();
  AGENTS.forEach(function(a,idx){
    var o=agentObjs[a.id],ph=o.phase;
-   var typing=demo&&STEPS[demo.step].agent===a.id?2.1:(a.working?1.7:0.45);
-   if(!demo){var target=(live.selected===a.id)?0.9:(a.working?0.55:0);
-     o.ring.material.opacity+=(target-o.ring.material.opacity)*Math.min(1,dt*5);}
+   var typing=a.working?1.7:0.45;
+   var target=(live.selected===a.id)?0.9:(a.working?0.55:0);
+   o.ring.material.opacity+=(target-o.ring.material.opacity)*Math.min(1,dt*5);
    o.person.position.y=Math.sin(t*2+ph)*.018+(o.excited>0?Math.abs(Math.sin(t*7+ph))*.05*o.excited:0);
    o.headG.rotation.y=Math.sin(t*.55+ph)*.22;
    o.headG.rotation.x=.12+Math.sin(t*.8+ph)*.06;
@@ -989,13 +922,6 @@ function animate(){
  });
  leds.forEach(function(led,i){led.visible=Math.sin(t*3+i*1.7)>-0.55;});
  dust.rotation.y=t*.012;dust.position.y=Math.sin(t*.4)*.08;
- if(demo){
-   if(demo.path){demo.orbT=Math.min(1,demo.orbT+dt/1.5);
-     var p=demo.path.from.clone().lerp(demo.path.to,demo.orbT);
-     p.y+=Math.sin(demo.orbT*Math.PI)*1.15;orb.position.copy(p);
-     orbRing.rotation.z=t*4;orb.scale.setScalar(1+Math.sin(t*8)*.12);}
-   if(performance.now()>demo.until)runStep(demo.step+1);
- }
  screenTimer+=dt;
  if(screenTimer>.45){screenTimer=0;screens.forEach(function(s){drawScreen(s,t);});}
  placeBubble();
