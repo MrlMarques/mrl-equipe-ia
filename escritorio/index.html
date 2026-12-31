@@ -138,6 +138,14 @@ html.fs-lock,body.fs-lock{overflow:hidden;overscroll-behavior:none}
 .stage.fs-fallback .controls,.stage:fullscreen .controls,.stage:-webkit-full-screen .controls{bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px))}
 .stage.fs-fallback .badge,.stage:fullscreen .badge,.stage:-webkit-full-screen .badge{top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px))}
 #fsBtn.on{background:var(--gold);color:#141100;border-color:var(--gold)}
+/* seletor de qualidade da imagem (Alta = nítida; Leve = aparelhos fracos) */
+.quality{display:flex;align-items:center;gap:4px;background:rgba(19,19,23,.88);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(8px)}
+.quality>span{font-size:11px;font-weight:700;color:var(--mut);padding:0 2px 0 9px}
+.qBtn{border:0;background:transparent;color:var(--mut);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;min-height:36px}
+.qBtn:hover{color:var(--txt)}
+.qBtn.on{background:var(--gold);color:#141100}
+.qBtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:900px){.quality{flex:1 1 auto;justify-content:center}.quality>span{display:none}.qBtn{flex:1}}
 /* seletor de andares (painel de elevador) */
 .floors{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:7;display:flex;flex-direction:column;gap:5px;background:rgba(13,13,17,.82);border:1px solid var(--line);border-radius:16px;padding:9px;backdrop-filter:blur(8px)}
 .floors .ftitle{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:9.5px;letter-spacing:.14em;color:var(--mut);text-align:center;padding-bottom:2px}
@@ -200,6 +208,11 @@ html.fs-lock,body.fs-lock{overflow:hidden;overscroll-behavior:none}
     <button class="btn viewBtn" data-view="gemini">Gemini</button>
     <button class="btn viewBtn" data-view="openrouter">OpenRouter</button>
     <span class="spacer"></span>
+    <div class="quality" role="group" aria-label="Qualidade da imagem">
+      <span>Qualidade</span>
+      <button class="qBtn on" data-quality="alta" aria-pressed="true" title="Imagem mais nítida (resolução alta)">Alta</button>
+      <button class="qBtn" data-quality="leve" aria-pressed="false" title="Mais leve, para aparelhos fracos">Leve</button>
+    </div>
     <button class="btn" id="rotateBtn">Girar câmera</button>
     <button class="btn" id="fsBtn" aria-pressed="false">Tela cheia</button>
   </div>
@@ -574,8 +587,16 @@ var camera=new THREE.PerspectiveCamera(42,1,0.1,140);
 /* vista inicial: prédio todo (mais longe no retrato para caber os 5 andares) */
 if(stage.clientWidth<stage.clientHeight)camera.position.set(15,15.5,28.5);
 else camera.position.set(20,15.5,27.5);
+/* qualidade da imagem: Alta (padrão, nítida) ou Leve (aparelhos fracos); escolha salva no aparelho */
+var quality='alta';
+try{if(localStorage.getItem('mrl-escritorio-qualidade')==='leve')quality='leve';}catch(e){}
 var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.shadowMap.enabled=true;
+/* tipo de sombra fixo: trocar em tempo de execução recompilaria todos os
+   shaders e travaria a cena; a qualidade muda resolução do mapa, não o tipo */
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+var maxAniso=renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():4;
+function texAniso(){return quality==='alta'?Math.min(8,maxAniso):Math.min(4,maxAniso);}
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
 container.appendChild(renderer.domElement);
@@ -588,7 +609,8 @@ try{var pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new
 
 scene.add(new THREE.HemisphereLight(0xfff3d6,0x1a1a22,0.95));
 var key=new THREE.DirectionalLight(0xffe9b0,2.4); key.position.set(10,26,14); key.castShadow=true;
-key.shadow.mapSize.set(1024,1024); key.shadow.camera.left=-11;key.shadow.camera.right=11;key.shadow.camera.top=24;key.shadow.camera.bottom=-3;
+var shadowSize0=(quality==='alta'&&stage.clientWidth>900)?2048:1024;
+key.shadow.mapSize.set(shadowSize0,shadowSize0); key.shadow.camera.left=-11;key.shadow.camera.right=11;key.shadow.camera.top=24;key.shadow.camera.bottom=-3;
 key.shadow.camera.near=4;key.shadow.camera.far=60;key.shadow.bias=-0.0006;
 scene.add(key);scene.add(key.target);key.target.position.set(0,8,0);
 var fill=new THREE.DirectionalLight(0xbfd0ff,0.55); fill.position.set(-9,16,-5); scene.add(fill);
@@ -597,7 +619,25 @@ var glow=new THREE.PointLight(0xffc400,12,12,1.8); glow.position.set(0,3.3,0.5);
 function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.7:r,metalness:m||0});}
 function box(w,h,d,c,x,y,z,r){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,r));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
 function cyl(rt,rb,h,c,x,y,z,seg){var o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||24),mat(c,.65));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
-function canvasTex(w,h,draw){var cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);var t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
+/* em Alta, as texturas (rótulos, placas, logo, piso) são desenhadas em resolução
+   maior — 2x nas pequenas/com texto, 1,5x nas grandes — para não borrar de perto.
+   Cada textura fica registrada para ser redesenhada na nova resolução quando o
+   usuário troca Alta/Leve, sem precisar recarregar a página. */
+var texRegistry=[];
+function texScaleFor(w){return quality==='alta'?(w>=1024?1.5:2):1;}
+function canvasTex(w,h,draw){
+ var scale=texScaleFor(w);
+ var cv=document.createElement('canvas');cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);
+ var g=cv.getContext('2d');g.scale(scale,scale);draw(g,w,h);
+ var t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=texAniso();
+ texRegistry.push(function(){
+  var ns=texScaleFor(w);if(ns===scale)return;scale=ns;
+  cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);
+  var gg=cv.getContext('2d');gg.setTransform(scale,0,0,scale,0,0);draw(gg,w,h);
+  t.anisotropy=texAniso();t.needsUpdate=true;
+ });
+ return t;
+}
 
 /* floor with circuit traces */
 var floorTex=canvasTex(1024,1024,function(g,w,h){
@@ -714,9 +754,19 @@ box(.62,.16,.62,0xffc400,4.35,.78,4.2,.9);box(.62,.16,.62,0x3d3d4a,5.45,.78,4.2,
 
 /* ---------- desks + agents ---------- */
 function screenTexture(a){
- var cv=document.createElement('canvas');cv.width=512;cv.height=320;
- var tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
- return {cv:cv,g:cv.getContext('2d'),tex:tex,agent:a,seed:Math.random()*100};
+ var scale=quality==='alta'?2:1;
+ var cv=document.createElement('canvas');cv.width=512*scale;cv.height=320*scale;
+ var g=cv.getContext('2d');g.scale(scale,scale);
+ var tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=texAniso();
+ var obj={cv:cv,g:g,tex:tex,agent:a,seed:Math.random()*100};
+ texRegistry.push(function(){
+  var ns=quality==='alta'?2:1;if(ns===scale)return;scale=ns;
+  cv.width=512*scale;cv.height=320*scale;
+  obj.g=cv.getContext('2d');obj.g.setTransform(scale,0,0,scale,0,0);
+  tex.anisotropy=texAniso();
+  drawScreen(obj,performance.now()/1000);
+ });
+ return obj;
 }
 var screens=[];
 function drawScreen(s,t){
@@ -916,9 +966,19 @@ function part(geo,material,x,y,z,parent){var o=new THREE.Mesh(geo,material);o.po
 /* telas compartilhadas por departamento (1 textura por andar) */
 var deptScreens={};
 DEPTS.forEach(function(d){
- var cv=document.createElement('canvas');cv.width=320;cv.height=200;
- var tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
- deptScreens[d.id]={cv:cv,g:cv.getContext('2d'),tex:tex,dept:d,seed:d.level*7.3};
+ var scale=quality==='alta'?2:1;
+ var cv=document.createElement('canvas');cv.width=320*scale;cv.height=200*scale;
+ var g=cv.getContext('2d');g.scale(scale,scale);
+ var tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=texAniso();
+ var ds={cv:cv,g:g,tex:tex,dept:d,seed:d.level*7.3};
+ deptScreens[d.id]=ds;
+ texRegistry.push(function(){
+  var ns=quality==='alta'?2:1;if(ns===scale)return;scale=ns;
+  cv.width=320*scale;cv.height=200*scale;
+  ds.g=cv.getContext('2d');ds.g.setTransform(scale,0,0,scale,0,0);
+  tex.anisotropy=texAniso();
+  drawDeptScreen(ds,performance.now()/1000);
+ });
 });
 function drawDeptScreen(ds,t){
  var g=ds.g,d=ds.dept,support=live.supportDept===d.id;
@@ -1130,6 +1190,42 @@ document.querySelectorAll('.viewBtn,.floorBtn').forEach(function(b){b.addEventLi
  if(v==='geral'||v==='terreo'||deptById(v))goView(v);else focusAgent(v);});});
 document.getElementById('rotateBtn').addEventListener('click',function(){
  controls.autoRotate=!controls.autoRotate;this.classList.toggle('on',controls.autoRotate);});
+/* seletor de qualidade: Alta = pixelRatio até 2, sombras 2048 suaves e texturas
+   em resolução maior; Leve volta aos limites anteriores (1,5 celular / 1,75 PC) */
+function applyQuality(q,persist){
+ quality=q==='leve'?'leve':'alta';
+ document.querySelectorAll('.qBtn').forEach(function(b){
+  var on=b.dataset.quality===quality;
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+ });
+ if(persist){try{localStorage.setItem('mrl-escritorio-qualidade',quality);}catch(e){}}
+ /* redesenha rótulos, placas e telas na resolução do novo modo, em lotes
+    por quadro para a troca não travar a cena em aparelho fraco */
+ var queue=texRegistry.slice();
+ (function step(){
+  var n=0;
+  while(queue.length&&n<6){queue.shift()();n++;}
+  if(queue.length)requestAnimationFrame(step);
+ })();
+ var shadowSize=(quality==='alta'&&stage.clientWidth>900)?2048:1024;
+ if(key.shadow.mapSize.x!==shadowSize){
+  key.shadow.mapSize.set(shadowSize,shadowSize);
+  if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null;}
+ }
+ /* só a anisotropia das texturas muda aqui; nada de needsUpdate nos materiais,
+    que forçaria recompilar os shaders e travaria a troca de qualidade */
+ scene.traverse(function(o){
+  if(!o.material)return;
+  (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+   if(m.map&&m.map.anisotropy!==texAniso()){m.map.anisotropy=texAniso();m.map.needsUpdate=true;}
+  });
+ });
+ resize();
+}
+document.querySelectorAll('.qBtn').forEach(function(b){
+ b.addEventListener('click',function(){applyQuality(b.dataset.quality,true);});
+});
+applyQuality(quality,false);
 /* tela cheia: tenta a API nativa (PC/Android); no iPhone o Safari não suporta
    requestFullscreen em elementos, então cai para o fallback CSS que expande
    a cena para a viewport inteira, com os controles visíveis. */
@@ -1243,9 +1339,10 @@ setTimeout(function(){say(AGENTS[0],'Oi, Murilo! Este é o escritório da equipe
 /* ---------- loop / resize ---------- */
 function resize(){
  var w=stage.clientWidth,h=stage.clientHeight;
+ /* Alta: pixelRatio até 2 no desktop e no celular (imagem nítida em telas retina);
+    Leve: limites anteriores, 1,5 no celular e 1,75 no desktop */
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality==='alta'?2:(w>900?1.75:1.5)));
  renderer.setSize(w,h);
- /* pixelRatio limitado: 1.5 no celular, até 1.75 no desktop (fluidez primeiro) */
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,w>900?1.75:1.5));
  camera.aspect=w/h;
  camera.fov=w<h?58:42;
  camera.updateProjectionMatrix();
