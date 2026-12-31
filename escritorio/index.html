@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0a0c">
-<meta name="description" content="Escritório 3D da equipe multi-IA da MRL Marques: Muse, Gemini e OpenRouter no térreo e andares de subagentes de Estruturação, Front-end, Back-end e UI Responsiva, com status e solicitações reais. Sistemas sob medida para a sua empresa.">
+<meta name="description" content="Escritório 3D da equipe multi-IA da MRL Marques: Muse, Gemini e OpenRouter no térreo e 24 subagentes (6 por andar) de Estruturação, Front-end, Back-end e UI Responsiva, cada andar com seu buscador de referências, com status e solicitações reais. Sistemas sob medida para a sua empresa.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -161,6 +161,7 @@ html.fs-lock,body.fs-lock{overflow:hidden;overscroll-behavior:none}
 .subs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .subagent{text-align:left;background:#101014;border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--txt);min-height:52px}
 .subagent:hover,.subagent.active{border-color:var(--gold)}
+.subagent.support{border-color:rgba(74,222,128,.55)}
 .subagent b{font-size:13px;display:block}
 .subagent small{color:var(--mut);font-size:11px;line-height:1.35;display:block;margin-top:2px}
 .subagent:focus-visible,.deptHead:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -231,8 +232,8 @@ html.fs-lock,body.fs-lock{overflow:hidden;overscroll-behavior:none}
   <div id="agents"></div>
   <div class="detail" id="agentDetail" aria-live="polite"></div>
 
-  <div class="sec"><span>Departamentos de subagentes</span><span style="color:var(--mut);letter-spacing:0">5 por andar</span></div>
-  <p class="supportNote">Os 20 subagentes são a <b>equipe de apoio visual</b> dos andares de cima: ficam <b>aguardando tarefa</b> e só acendem como “de apoio” quando há uma solicitação ativa de verdade cujo tipo combina com o departamento. Toque num departamento ou num subagente para a câmera subir até o andar.</p>
+  <div class="sec"><span>Departamentos de subagentes</span><span style="color:var(--mut);letter-spacing:0">24 subagentes</span></div>
+  <p class="supportNote">Os 24 subagentes são a <b>equipe de apoio visual</b> dos andares de cima — seis por andar, incluindo um buscador de referências em cada departamento: <b>Farol</b> (arquitetura e padrões), <b>Garimpo</b> (front-end no GitHub), <b>Trilha</b> (APIs e banco de dados) e <b>Vitrine</b> (design e interfaces), para a equipe se basear antes de construir. Ficam <b>aguardando tarefa</b> e só acendem como “de apoio” quando há uma solicitação ativa de verdade cujo tipo combina com o departamento. Toque num departamento ou num subagente para a câmera subir até o andar.</p>
   <div id="departments"></div>
 
   <div class="sec"><span>Como o trabalho anda</span></div>
@@ -271,26 +272,29 @@ var AGENTS=[
  {id:'openrouter',name:'OpenRouter',role:'Revisor — confere qualidade e erros',color:0x39d6b5,css:'#39d6b5',skin:0x8a5a3b,shirt:0x123a33,accent:0x39d6b5,pos:[3.6,0,1.15],status:'Conectando…',statusKind:'waitc',working:false,task:'Buscando o status real da equipe…',last:'—',prog:null}
 ];
 
-/* andares de subagentes: 4 departamentos, 5 agentes por andar (equipe de apoio visual) */
+/* andares de subagentes: 4 departamentos, 6 agentes por andar, 24 no total (equipe de apoio visual) */
 var FLOOR_H=3.9;
 var DEPTS=[
  {id:'estruturacao',level:1,name:'Estruturação',desc:'Arquitetura e planejamento',color:0xff9f43,css:'#ff9f43',shirt:0x3a2a16,
-  agents:[['Atlas','arquitetura de sistemas'],['Prisma','planejamento de módulos'],['Viga','regras e fluxos'],['Mapa','escopo e prioridades'],['Rota','integração entre as partes']]},
+  agents:[['Atlas','arquitetura de sistemas'],['Prisma','planejamento de módulos'],['Viga','regras e fluxos'],['Mapa','escopo e prioridades'],['Rota','integração entre as partes'],['Farol','referências de arquitetura e padrões','busca referências de arquitetura e padrões para a equipe se basear antes de estruturar']]},
  {id:'frontend',level:2,name:'Front-end',desc:'Telas, componentes e PWA',color:0x4cc9f0,css:'#4cc9f0',shirt:0x16303d,
-  agents:[['Pixel','componentes de tela'],['Fluxo','animações e transições'],['Faísca','performance'],['Ponte','PWA e modo offline'],['Lupa','acessibilidade']]},
+  agents:[['Pixel','componentes de tela'],['Fluxo','animações e transições'],['Faísca','performance'],['Ponte','PWA e modo offline'],['Lupa','acessibilidade'],['Garimpo','referências no GitHub','busca referências de front-end no GitHub para a equipe se basear antes de construir']]},
  {id:'backend',level:3,name:'Back-end',desc:'APIs, banco e automações',color:0xb388ff,css:'#b388ff',shirt:0x2a1e40,
-  agents:[['Núcleo','APIs e serviços'],['Cofre','banco de dados'],['Chave','login e segurança'],['Fila','automações e tarefas'],['Sonda','logs e monitoramento']]},
+  agents:[['Núcleo','APIs e serviços'],['Cofre','banco de dados'],['Chave','login e segurança'],['Fila','automações e tarefas'],['Sonda','logs e monitoramento'],['Trilha','referências de APIs e banco de dados','busca referências de APIs e banco de dados para a equipe se basear antes de construir']]},
  {id:'ui',level:4,name:'UI Responsiva',desc:'Interfaces e telas adaptáveis',color:0xff6b9d,css:'#ff6b9d',shirt:0x3d1a28,
-  agents:[['Grade','layouts responsivos'],['Toque','interfaces mobile'],['Contraste','cores e legibilidade'],['Escala','tipografia e espaçamento'],['Giro','testes em telas e orientações']]}
+  agents:[['Grade','layouts responsivos'],['Toque','interfaces mobile'],['Contraste','cores e legibilidade'],['Escala','tipografia e espaçamento'],['Giro','testes em telas e orientações'],['Vitrine','referências de design e interfaces','busca referências de design e interfaces para a equipe se basear antes de desenhar']]}
 ];
-var SUB_X=[-4.9,-2.45,0,2.45,4.9],SUB_Z=[0.85,0.05,0.85,0.05,0.85];
+var SUB_X=[-5,-3,-1,1,3,5]; /* 6 mesas por andar, alternando a profundidade */
+function subPos(d,i){
+ return [SUB_X[i],d.level*FLOOR_H,i%2?0.05:0.85];
+}
 var SUB_SKINS=[0xf2c49b,0xc98d64,0x8a5a3b,0xe8b48c,0x6f4630];
 var SUBAGENTS=[];
 DEPTS.forEach(function(d){
  d.agents.forEach(function(pair,i){
   SUBAGENTS.push({id:d.id+'-'+i,name:pair[0],specialty:pair[1],dept:d.id,deptName:d.name,level:d.level,
-   role:d.name+' — '+pair[1],color:d.color,css:d.css,shirt:d.shirt,skin:SUB_SKINS[(i+d.level)%5],
-   pos:[SUB_X[i],d.level*FLOOR_H,SUB_Z[i]],status:'Aguardando tarefa',statusKind:'',working:false,
+   role:d.name+' — '+pair[1],desc:pair[2]||null,color:d.color,css:d.css,shirt:d.shirt,skin:SUB_SKINS[(i+d.level)%5],
+   pos:subPos(d,i),status:'Aguardando tarefa',statusKind:'',working:false,
    task:'Aguardando tarefa do departamento',last:'equipe de apoio',prog:null,isSub:true});
  });
 });
@@ -351,7 +355,7 @@ function renderDetail(){
  box.className='detail show';
  box.innerHTML='<h2 style="color:'+a.css+'">'+esc(a.name)+' <span class="chip '+a.statusKind+'">'+esc(a.status)+'</span></h2>'+
   '<p class="role">'+esc(a.role)+'</p><dl>'+
-  (a.isSub?'<dt>Andar</dt><dd>'+a.level+'º andar · '+esc(a.deptName)+'</dd><dt>Especialidade</dt><dd>'+esc(a.specialty)+'</dd>'
+  (a.isSub?'<dt>Andar</dt><dd>'+a.level+'º andar · '+esc(a.deptName)+'</dd><dt>Especialidade</dt><dd>'+esc(a.specialty)+'</dd>'+(a.desc?'<dt>Função</dt><dd>'+esc(a.desc)+'</dd>':'')
           :'<dt>Função</dt><dd>'+esc(a.role.split('—')[0].trim())+'</dd>')+
   '<dt>Status</dt><dd>'+esc(a.status)+(a.working?(a.isSub?' — de apoio na solicitação atual':' — trabalhando agora'):'')+'</dd>'+
   '<dt>Tarefa</dt><dd>'+esc(a.task)+'</dd>'+
@@ -369,7 +373,7 @@ function renderDepartments(){
    '<b>'+d.level+'º andar · '+esc(d.name)+'<small>'+esc(d.desc)+'</small></b>'+
    '<span class="chip '+(support?'work':'')+'">'+(support?'De apoio agora':'Aguardando tarefa')+'</span></button>'+
    '<div class="subs">'+subs.map(function(a){
-     return '<button class="subagent'+(live.selected===a.id?' active':'')+'" data-sub="'+a.id+'" aria-label="Ver '+esc(a.name)+', '+esc(a.specialty)+', na cena 3D"><b style="color:'+a.css+'">'+esc(a.name)+'</b><small>'+esc(a.specialty)+'</small></button>';
+     return '<button class="subagent'+(live.selected===a.id?' active':'')+(a.working?' support':'')+'" data-sub="'+a.id+'" aria-label="Ver '+esc(a.name)+', '+esc(a.specialty)+', na cena 3D"><b style="color:'+a.css+'">'+esc(a.name)+'</b><small>'+esc(a.specialty)+'</small></button>';
     }).join('')+'</div></div>';
  }).join('');
  box.querySelectorAll('[data-dept]').forEach(function(b){b.addEventListener('click',function(){if(window.goView)window.goView(b.dataset.dept);});});
@@ -380,20 +384,24 @@ function renderDepartments(){
 function supportDeptFor(title){
  var s=norm(title);
  if(!s)return null;
+ if(/github/.test(s))return 'frontend';
  if(/\bui\b|interface|responsiv|layout|design|visual|mobile|celular/.test(s))return 'ui';
  if(/front|tela|pagina|componente|pwa|site|animac/.test(s))return 'frontend';
  if(/back|\bapi\b|banco|servidor|dados|integra|automac|login|seguranca|planilha|sheets|apps script/.test(s))return 'backend';
- if(/estrutura|arquitetura|planejamento|escopo|projeto|sistema|modulo|fluxo/.test(s))return 'estruturacao';
+ if(/estrutura|arquitetura|padrao|planejamento|escopo|projeto|sistema|modulo|fluxo/.test(s))return 'estruturacao';
+ if(/referencia/.test(s))return 'frontend';
  return null;
 }
 function updateSupport(){
  var titulo=live.atual?pick(live.atual,['titulo','title','nome','descricao','texto']):null;
  live.supportDept=titulo?supportDeptFor(titulo):null;
  SUBAGENTS.forEach(function(a){
-  a.working=live.supportDept===a.dept;
+  /* cada buscador acende com o seu andar; o Garimpo também apoia pedidos de interface (UI) */
+  a.working=live.supportDept===a.dept||(a.name==='Garimpo'&&live.supportDept==='ui');
   a.status=a.working?'De apoio agora':'Aguardando tarefa';
   a.statusKind=a.working?'work':'';
-  a.task=a.working?('De apoio na solicitação atual: '+titulo):'Aguardando tarefa do departamento';
+  a.task=a.working?('De apoio na solicitação atual: '+titulo)
+                   :(a.desc?('Aguardando tarefa: '+a.desc):'Aguardando tarefa do departamento');
  });
 }
 function selectAgent(id,focus){
@@ -738,7 +746,9 @@ function nameSprite(a){
     g.fillStyle='#111';g.font='800 32px "Segoe UI",sans-serif';g.textAlign='center';g.fillText(a.name[0],88,84);
     g.textAlign='left';
     g.fillStyle='#f5f2e8';g.font='800 46px "Segoe UI",sans-serif';g.fillText(a.name,130,88);
-    g.fillStyle=a.css;g.font='600 29px "Segoe UI",sans-serif';g.fillText(a.specialty,52,138);
+    g.fillStyle=a.css;var fs=29;g.font='600 '+fs+'px "Segoe UI",sans-serif';
+    while(g.measureText(a.specialty).width>420&&fs>16){fs-=2;g.font='600 '+fs+'px "Segoe UI",sans-serif';}
+    g.fillText(a.specialty,52,138);
   });
   var spS=new THREE.Sprite(new THREE.SpriteMaterial({map:texS,transparent:true,depthWrite:false}));
   spS.scale.set(1.7,.58,1);return spS;
@@ -936,7 +946,7 @@ function deptSignTex(d){
   g.font='800 52px "Segoe UI",sans-serif';g.textAlign='center';g.fillText(String(d.level),96,114);
   g.textAlign='left';
   g.fillStyle='#f5f2e8';g.font='800 62px "Segoe UI",sans-serif';g.fillText(d.name.toUpperCase(),190,96);
-  g.fillStyle='#a8a49a';g.font='500 36px "Segoe UI",sans-serif';g.fillText(d.desc+' · 5 subagentes',192,150);
+  g.fillStyle='#a8a49a';g.font='500 36px "Segoe UI",sans-serif';g.fillText(d.desc+' · '+d.agents.length+' subagentes',192,150);
  });
 }
 
